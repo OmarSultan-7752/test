@@ -230,6 +230,43 @@ label.lb { font-weight: 700; display: grid; gap: 6px; }
 .wheel .wl { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; font-size: 1.7rem; display: grid; place-items: center; }
 .wheel-pointer { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 2; font-size: 1.9rem; line-height: 1; color: var(--ink); }
 .wheel-hub { position: absolute; left: 50%; top: 131px; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; background: var(--surface); border: 4px solid var(--ink); display: grid; place-items: center; z-index: 1; }
+body.in-app { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+.apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 8px; margin-top: 16px; }
+.appico { border: 0; background: transparent; display: grid; justify-items: center; gap: 6px; cursor: pointer; padding: 0; min-width: 0; }
+.appico .ai { position: relative; width: 100%; max-width: 70px; aspect-ratio: 1; border-radius: 22px; display: grid; place-items: center; font-size: 2rem; background: color-mix(in srgb, var(--c) 24%, var(--surface)); border: 2px solid var(--c); border-bottom-width: 5px; transition: transform .08s; }
+.appico:active .ai { transform: translateY(3px); border-bottom-width: 2px; }
+.appico .an { font-size: .82rem; font-weight: 700; text-align: center; line-height: 1.2; }
+.bd { position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--heart); color: #fff; font: 800 .75rem/1 var(--font-body); font-style: normal; display: grid; place-items: center; border: 2px solid var(--bg); }
+.notif { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-top: 12px; width: 100%; text-align: right; background: var(--surface); border: 2px solid var(--accent); border-radius: 16px; padding: 8px 12px; cursor: pointer; animation: up .3s ease; }
+.notif .ni { font-size: 1.6rem; }
+.notif b { display: block; font-size: .85rem; }
+.notif p { margin: 0; color: var(--muted); font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ub { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--heart); color: #fff; font-weight: 800; font-size: .8rem; display: grid; place-items: center; }
+.appbar { display: flex; align-items: center; gap: 10px; }
+.appbar h2 { flex: 1; min-width: 0; }
+.back { border: 2px solid var(--line); border-bottom-width: 4px; background: var(--surface); border-radius: 12px; padding: 5px 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.av { width: 48px; height: 48px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-size: 1.7rem; flex: none; }
+.av.sm { width: 40px; height: 40px; font-size: 1.4rem; }
+.ttl { display: grid; line-height: 1.25; flex: 1; min-width: 0; }
+.ttl small { color: var(--muted); }
+.chat-list { display: grid; gap: 8px; }
+.chat-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; text-align: right; background: var(--surface); border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 16px; padding: 10px 12px; cursor: pointer; }
+.chat-row.unread { border-color: var(--accent); }
+.chat-row b { display: block; }
+.chat-row .pv { display: block; color: var(--muted); font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chatview > .appbar { margin-bottom: 10px; }
+.thread { display: grid; gap: 8px; padding-bottom: 14px; }
+.msg { max-width: 84%; padding: 8px 12px; border-radius: 16px; line-height: 1.5; display: grid; gap: 6px; }
+.msg.t { justify-self: start; background: var(--surface); border: 2px solid var(--line); border-top-right-radius: 4px; }
+.msg.m { justify-self: end; background: var(--accent); color: var(--accent-ink); border-top-left-radius: 4px; }
+.msg .decopts { display: grid; gap: 6px; }
+.day-sep { justify-self: center; font-size: .72rem; color: var(--muted); background: var(--surface-2); border-radius: 999px; padding: 1px 10px; }
+.replies { position: sticky; bottom: 0; z-index: 3; background: var(--bg); padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; gap: 6px; border-top: 2px solid var(--line); }
+.qchip { border: 2px solid var(--accent); background: var(--surface); color: var(--ink); border-radius: 16px; padding: 6px 12px; font-weight: 700; font-size: .88rem; cursor: pointer; display: grid; text-align: right; }
+.qchip small { font-weight: 500; color: var(--muted); font-size: .74rem; }
+.qchip.primary { background: var(--accent); color: var(--accent-ink); }
+.qchip:disabled { opacity: .5; cursor: not-allowed; border-color: var(--line); }
+.hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); }
 @media (max-width: 420px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile .ico { font-size: 1.6rem; } }
 @media (prefers-reduced-motion: reduce) {
   .clouds, .bob, .bar.low > div, .next.flip .cal, .sheet, .toast, .bump, .perk.hot { animation: none !important; }
@@ -240,14 +277,14 @@ label.lb { font-weight: 700; display: grid; gap: 6px; }
 
 <div id="app" hidden>
   <header class="hud"><div class="wrap hud-in" id="hud"></div></header>
-  <div class="wrap">
+  <div class="wrap" id="homeScreen">
     <div class="scene" id="scene"></div>
+    <div id="notif"></div>
     <div class="perks" id="perks"></div>
-    <div class="majlis" id="majlis"></div>
-    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <div class="apps" id="apps"></div>
   </div>
-  <main class="wrap" id="main"></main>
-  <footer class="foot"><div class="wrap foot-in">
+  <main class="wrap" id="main" hidden></main>
+  <footer class="foot" id="foot"><div class="wrap foot-in">
     <div class="net" id="net"></div>
     <button class="next" id="nextBtn" data-act="next"><span class="cal">📅</span>الشهر التالي</button>
   </div></footer>
@@ -412,12 +449,12 @@ const GOALS = [
 
 /* ================= state ================= */
 let S = null;
-const ui = { tab: 'life', adv: 0 };
+const ui = { app: null, chat: null };
 let inMonth = false;
 
 function newLife(name, gender, cityId = 'jeddah') {
   return {
-    v: 3, city: cityId, homeCity: cityId, gen: 1, dynasty: [], rentals: [], biz: null, name, gender, months: 0, money: 5000, happiness: 60, health: 88, energy: 100,
+    v: 3, city: cityId, homeCity: cityId, gen: 1, dynasty: [], rentals: [], biz: null, chats: {}, said: {}, name, gender, months: 0, money: 5000, happiness: 60, health: 88, energy: 100,
     edu: 0, study: null, job: null, workMonths: 0, pension: 0, car: null,
     home: { id: 'parents', owned: false, value: 0, loan: null, upgrades: [], rentMod: 1 },
     furn: 0, partner: null, candidates: [], trying: false, pregnancy: 0, kids: [], lowRel: 0,
@@ -607,9 +644,10 @@ function makeCandidate() {
 }
 function randomEvent() {
   if (Math.random() > 0.42) return;
-  if (!S.decision && Math.random() < 0.45) {
-    const pool = DECISIONS.filter(d => d.c());
-    if (pool.length) { S.decision = weighted(pool).id; return; }
+  if (Math.random() < 0.45) {
+    const busy = id => chatOf(DEC_MSG[id].from).some(m => m.dec && !m.done);
+    const pool = DECISIONS.filter(d => d.c() && !busy(d.id));
+    if (pool.length) { postDecision(weighted(pool)); return; }
   }
   const pool = EVENTS.filter(e => e.c());
   if (!pool.length) return;
@@ -730,6 +768,7 @@ function nextMonth() {
   if (S.months % 12 === 0) note(`كل عام وأنت بخير! صار عمرك ${ageY()}`, 'life', '🎂');
   if (S.months % 6 === 0) { M.spins++; note('حصلت على لفة مجانية في عجلة الحظ', 'good', '🎡'); }
   gainXp(8);
+  expireDecisions(); deliverMessages();
   S.energy = monthlyEnergy();
   S.peakWorth = Math.max(S.peakWorth, netWorth());
   checkGoals();
@@ -817,16 +856,14 @@ function ask(ic, title, body, okLabel, fn, danger) {
   openSheet(`<div class="big-ic">${ic}</div><h2>${title}</h2><p class="sub">${body}</p>
     <div class="row-btns"><button class="btn ghost" data-modal="cancel">تراجع</button><button class="btn ${danger ? 'danger' : 'primary'}" data-modal="ok">${okLabel}</button></div>`);
 }
-function showMonth(before) {
+function showMonth(before, newMsgs) {
   const d = deltas(before, snap());
   const ev = S.news.map(n => `<div class="ev ${n.kind === 'goal' ? 'goal' : ''}"><span class="ei">${n.ic}</span><span>${n.text}</span></div>`).join('');
-  const dec = S.decision ? DECISIONS.find(x => x.id === S.decision) : null;
-  const decHtml = dec ? `<div class="ev" style="background:color-mix(in srgb, var(--energy) 14%, var(--surface))"><span class="ei">${dec.ic}</span><span><b>${dec.t}</b><br>${typeof dec.q === 'function' ? dec.q() : dec.q}</span></div>
-      <div class="choice">${dec.o.map((o, i) => `<button class="btn ${i === 0 ? 'primary' : ''}" data-act="decide" data-arg="${i}">${o[0]}</button>`).join('')}</div>` : '';
+  const msgHtml = newMsgs > 0 ? `<div class="ev" style="background:color-mix(in srgb, var(--energy) 14%, var(--surface))"><span class="ei">💬</span><span>وصلتك <b>${newMsgs}</b> ${newMsgs === 1 ? 'رسالة جديدة' : newMsgs === 2 ? 'رسالتين جديدتين' : 'رسائل جديدة'}</span></div>` : '';
   openSheet(`<div class="sub">📅 ${MONTHS[monthIdx()]} · عمرك ${ageY()}</div>
     <div class="deltas">${d.map(([t, up]) => `<span class="delta ${up ? 'up' : 'down'}">${t}</span>`).join('') || '<span class="delta">شهر هادي</span>'}</div>
-    ${ev}${decHtml}
-    ${dec ? '' : '<div class="row-btns"><button class="btn primary" data-modal="cancel">تمام 👍</button></div>'}`);
+    ${ev}${msgHtml}
+    <div class="row-btns">${newMsgs > 0 ? '<button class="btn primary" data-act="open" data-arg="chats" data-close="1">💬 افتح الدردشة</button>' : ''}<button class="btn ${newMsgs > 0 ? 'ghost' : 'primary'}" data-modal="cancel">تمام 👍</button></div>`);
 }
 function showEnd() {
   const got = GOALS.filter(g => S.flags[g.id]).length;
@@ -840,7 +877,7 @@ function showEnd() {
     </div>
     ${heirs}
     <div class="row-btns"><button class="btn ghost" data-modal="cancel">شوف السجل</button><button class="btn ${S.kids.length ? '' : 'primary'}" data-act="again">حياة جديدة من الصفر</button></div>`);
-  ui.tab = 'log'; render();
+  ui.app = null; ui.chat = null; render();
 }
 
 /* ================= actions ================= */
@@ -909,7 +946,7 @@ function nextGen(i) {
   note(`بدأت حياة ${S.name}، الجيل ${S.gen}، في بيت العائلة`, 'life', '🌱');
   if (inherit) note(`ورثت ${moneyT(inherit)} من ${old.gender === 'm' ? 'أبوك' : 'أمك'}`, 'good', '📜');
   goal('heir');
-  ui.tab = 'life'; closeSheet(); save(); render();
+  ui.app = null; ui.chat = null; seedChats(old); closeSheet(); save(); render();
   if (pendingConfetti) { confetti(); pendingConfetti = false; }
   openSheet(`<div class="big-ic">🌳</div><h2>الجيل ${S.gen}: ${esc(S.name)}</h2><p class="sub">${esc(old.name)} ترك لك ${money(inherit)} ريال، وبيت العائلة في ${CT().name} ينتظرك. عمرك 18 وبيدك تكمّل الحكاية.</p><div class="row-btns"><button class="btn primary" data-modal="cancel">يلا نبدأ</button></div>`);
 }
@@ -917,6 +954,7 @@ function migrate(x) {
   if (!x) return x;
   x.city = x.city || 'jeddah'; x.homeCity = x.homeCity || x.city; x.gen = x.gen || 1;
   x.dynasty = x.dynasty || []; x.rentals = x.rentals || []; x.biz = x.biz || null;
+  x.chats = x.chats || {}; x.said = x.said || {};
   return x;
 }
 
@@ -993,31 +1031,61 @@ function openHomeSheet(id) {
 
 
 const A = {
-  tab(t) { ui.tab = t; },
-  next(_, el) {
-    const before = snap();
+  open(app) { ui.app = app; ui.chat = null; },
+  back() { if (ui.chat) ui.chat = null; else ui.app = null; },
+  chat(id) { ui.app = 'chats'; ui.chat = id; chatOf(id).forEach(m => { if (m.w === 't') m.r = true; }); },
+  chatAsk(cid) {
+    const c = contacts().find(x => x.id === cid);
+    youSay(cid, pick(['وش رايك؟', 'عطني رأيك', 'وش تنصحني؟']));
+    const mine = adviceItems().filter(i => i.from === cid);
+    if (mine.length) { const i = pick(mine); S.said[i.k] = S.months; say(cid, i.text, i.go ? { r: true, go: i.go } : { r: true }); }
+    else say(cid, pick(IDLE[c.role]), { r: true });
+  },
+  chatAct(arg) {
+    const [cid, kind] = arg.split(':');
+    if (kind === 'baby') {
+      const was = S.trying;
+      if (!A.baby()) return;
+      youSay(cid, was ? 'خلنا نأجل موضوع الأطفال شوي' : 'وش رايك نفكر في طفل؟');
+      say(cid, was ? 'اللي تشوفه، الله يقدّم اللي فيه الخير' : 'الله يرزقنا ذرية صالحة 🤍', { r: true });
+      return;
+    }
+    const a = CHAT_ACTS[kind];
+    if (a.need && a.need()) return toast(a.need());
+    if (!a.run()) return;
+    youSay(cid, a.me);
+    say(cid, pick(a.them), { r: true });
+  },
+  reply(arg) {
+    const [cid, did, oi] = arg.split(':');
+    const m = chatOf(cid).find(x => x.dec === did && !x.done);
+    if (!m) return;
+    m.done = true; m.r = true;
+    const d = DECISIONS.find(x => x.id === did), v = DEC_VALID[did];
+    youSay(cid, d.o[+oi][0]);
+    let res;
+    if (v && !v()) res = 'خلاص، ما عاد مناسب الحين. ما عليك.';
+    else { res = d.o[+oi][1](); gainXp(5); note(res, 'info', d.ic); }
+    say(cid, res, { r: true });
+    toast(`${d.ic} ${res}`);
+  },
+  next() {
+    const before = snap(), ub = totalUnread();
     nextMonth();
     save(); render();
     const nb = $('#nextBtn'); nb.classList.remove('flip'); void nb.offsetWidth; nb.classList.add('flip');
     bump('#coins');
     if (pendingConfetti) { confetti(); pendingConfetti = false; }
     if (!S.alive) return showEnd();
-    if (S.news.length || S.decision) showMonth(before);
+    const nu = Math.max(0, totalUnread() - ub);
+    if (S.news.length || nu) showMonth(before, nu);
     else floatAt($('#coins'), deltas(before, snap()).slice(0, 2));
   },
-  decide(i) {
-    const d = DECISIONS.find(x => x.id === S.decision);
-    S.decision = null;
-    const res = d.o[+i][1]();
-    note(res, 'info', d.ic); gainXp(5);
-    closeSheet(); toast(`${d.ic} ${res}`);
-  },
-  advice() { ui.adv++; },
   act(id) {
     const a = ACTIVITIES.find(x => x.id === id);
-    if (a.need && a.need()) return toast(a.need());
-    if (!spend(a.e, a.cost)) return;
-    a.run();
+    if (a.need && a.need()) { toast(a.need()); return false; }
+    if (!spend(a.e, a.cost)) return false;
+    a.run(); return true;
   },
   apply(id) {
     const j = JOBS.find(x => x.id === id);
@@ -1164,14 +1232,14 @@ const A = {
     note(`ألف مبروك! ${W.name} مع ${S.partner.name}`, 'life', '💒'); pendingConfetti = true; checkGoals();
   },
   breakEng() { ask('💔', 'فسخ الخطوبة؟', `مع ${S.partner.name}.`, 'فسخ', () => { note(`فسخت الخطوبة مع ${S.partner.name}`, 'bad', '💔'); S.partner = null; S.happiness -= 8; }, true); },
-  outing() { if (!spend(20, 700 + kidsHome().length * 200)) return; S.partner.rel += 8; S.happiness += 4; },
-  gift() { if (!spend(0, 1500)) return; S.partner.rel += 6; },
-  talk() { if (!spend(10, 0)) return; S.partner.rel += 4; },
-  kids() { if (!spend(15, 300)) return; S.happiness += 5; if (S.partner) S.partner.rel += 2; },
+  outing() { if (!spend(20, 700 + kidsHome().length * 200)) return false; S.partner.rel += 8; S.happiness += 4; return true; },
+  gift() { if (!spend(0, 1500)) return false; S.partner.rel += 6; return true; },
+  talk() { if (!spend(10, 0)) return false; S.partner.rel += 4; return true; },
+  kids() { if (!spend(15, 300)) return false; S.happiness += 5; if (S.partner) S.partner.rel += 2; return true; },
   baby() {
-    if (S.trying) { S.trying = false; return toast('أجّلتوا موضوع الأطفال'); }
-    if (capacity() < famSize() + 1) return toast('🏠 البيت ما يتسع لطفل. كبّر البيت أو سوِّ ملحق');
-    S.trying = true; toast('🤞 الله يرزقكم');
+    if (S.trying) { S.trying = false; toast('أجّلتوا موضوع الأطفال'); return true; }
+    if (capacity() < famSize() + 1) { toast('🏠 البيت ما يتسع لطفل. كبّر البيت أو سوِّ ملحق'); return false; }
+    S.trying = true; toast('🤞 الله يرزقكم'); return true;
   },
   restart() { ask('🔄', 'حياة جديدة؟', 'بتنمسح هالحياة وتبدأ من 18.', 'ابدأ من جديد', () => { S = null; clearSave(); showStart(); }, true); },
   again() { S = null; clearSave(); closeSheet(); showStart(); },
@@ -1182,37 +1250,132 @@ const WEDDINGS = [
   { ic: '👑', name: 'زواج فخم', sub: 'قاعة فاخرة وتنظيم', cost: 160000, happy: 14, rel: 10 },
 ];
 
-/* ================= majlis advisor ================= */
-function adviceList() {
-  const L = [], h = home(), age = ageY(), sp = spouseWord();
-  const add = (cond, text, tab) => { if (cond) L.push([text, tab]); };
-  add(S.money < 0, 'الدين همّ بالليل وذلّ بالنهار. خفف المصاريف أو اشتغل دوام إضافي.', 'life');
-  add(!S.job && !S.study && !S.pension && age < 60, 'أول شي دوّر لك وظيفة، أي وظيفة. الخبرة تجي مع الوقت.', 'work');
-  add(S.health < 40, 'صحتك رأس مالك. روح النادي وسوِّ فحص.', 'life');
-  add(S.happiness < 35, 'شكلك مضغوط. اطلع مع أصحابك وغيّر جو.', 'life');
-  add(married() && S.partner.rel < 40, `${sp} ${S.gender === 'm' ? 'زعلانة' : 'زعلان'}. خصص وقت للعائلة قبل لا تكبر المشكلة.`, 'family');
-  add(S.edu < 2 && !S.study && S.job && age < 35, 'الشهادة تفتح أبواب. سجّل دراسة وأنت تشتغل.', 'work');
-  add(h.id === 'parents' && S.job && S.money >= 4500 && age >= 21, 'كبرت ما شاء الله. وش رايك تستقل بسكن خاص؟', 'home');
-  add(!S.car && S.money >= 30000, 'المشاوير تاكل راتبك. اشترِ لك سيارة.', 'home');
-  add(!S.partner && h.tier >= 2 && age >= 22, 'متى نفرح فيك؟ خلنا ندور لك نصيب.', 'family');
-  add(!S.partner && S.candidates.length > 0, 'فيه ترشيحات تنتظر ردك في تبويب العائلة.', 'family');
-  add(engaged(), 'لا تطوّل الخطوبة. جهّز التكاليف وحدد الموعد.', 'family');
-  add(married() && !S.kids.length && !S.trying && !S.pregnancy && capacity() > famSize(), 'البيت يبي له ضحكة أطفال.', 'family');
-  add(!S.home.owned && S.job && S.money >= priceOf(HOMES[4]) * 0.23, 'الإيجار فلوس رايحة. تقدر تشتري شقة تمليك.', 'home');
-  add(S.home.owned && !S.rentals.length && S.money >= 120000 && h.tier < 6, 'لو انتقلت لبيت أكبر لا تبيع القديم. أجّره وخليه يجيب لك دخل كل شهر.', 'home');
-  add(!S.biz && S.job && S.workMonths >= 6 && S.money >= 20000, 'الراتب وحده ما يكفي دايم. افتح لك مشروع صغير بجانب الوظيفة.', 'work');
-  add(!S.flags.city && age >= 22 && S.money >= 15000, 'المدن تختلف في الرواتب والإيجارات. أبها أرخص وأهدأ، والرياض رواتبها أعلى.', 'home');
-  add(S.kids.length > 0 && age >= 50, 'اللي تبنيه اليوم يكمّلون عليه عيالك بعدك.', 'family');
-  add(M.spins >= 2, 'عندك لفات في عجلة الحظ تنتظرك. لفّها وجرّب حظك!', null);
-  add(S.home.owned && S.home.upgrades.length < 5, 'طوّر بيتك. كل تجديد يرفع قيمته.', 'home');
-  add(h.id !== 'parents' && S.furn < 2, 'البيت يبي له أثاث أحسن.', 'home');
-  if (!L.length) L.push([pick(['القناعة كنز ما يفنى.', 'اللي ما يدبّر راتبه، راتبه يدبّره.', 'خلّ لك قرشك الأبيض ليومك الأسود.', 'الحمد لله، أمورك طيبة. استمتع بحياتك.']), null]);
-  return L;
+/* ================= chats ================= */
+const spouseId = () => 'sp_' + S.partner.name;
+function contacts() {
+  const l = [
+    { id: 'dad', role: 'dad', ic: '👴', name: 'أبوك' },
+    { id: 'mom', role: 'mom', ic: '👵', name: 'أمك' },
+    { id: 'friend', role: 'friend', ic: S.gender === 'm' ? '🧔' : '👩', name: S.gender === 'm' ? 'صديقك' : 'صديقتك' },
+  ];
+  if (S.job) l.push({ id: 'boss', role: 'boss', ic: '👔', name: 'مديرك في الشغل' });
+  if (S.partner) l.push({ id: spouseId(), role: 'spouse', ic: S.partner.g === 'f' ? '👩' : '👨', name: S.partner.name, sub: married() ? spouseWord() : fianceWord() });
+  if (kidsHome().length) l.push({ id: 'kids', role: 'kids', ic: '👨‍👩‍👧', name: 'العيال' });
+  return l;
 }
-function advisor() {
-  const a = [['👴', S.gender === 'm' ? 'أبوك' : 'أبوك'], ['👵', 'أمك'], [S.gender === 'm' ? '🧔' : '👩', S.gender === 'm' ? 'صديقك' : 'صديقتك']];
-  if (married()) a.push([S.gender === 'm' ? '👩' : '👨', spouseWord()]);
-  return a[(ui.adv + S.months) % a.length];
+const chatOf = id => (S.chats[id] = S.chats[id] || []);
+function say(cid, x, extra) {
+  const c = chatOf(cid);
+  c.push({ w: 't', x, t: S.months, r: false, ...extra });
+  if (c.length > 40) c.splice(0, c.length - 40);
+}
+function youSay(cid, x) { chatOf(cid).push({ w: 'm', x, t: S.months }); }
+const unreadOf = id => chatOf(id).filter(m => m.w === 't' && (!m.r || (m.dec && !m.done))).length;
+const totalUnread = () => contacts().reduce((a, c) => a + unreadOf(c.id), 0);
+const appOf = id => APPS.find(a => a.id === id);
+
+const IDLE = {
+  dad: ['القناعة كنز ما يفنى.', 'اللي ما يدبّر راتبه، راتبه يدبّره.', 'خلّ لك قرشك الأبيض ليومك الأسود.', 'الله يوفقك يا غالي ويسهّل أمورك.'],
+  mom: ['الله يحفظك يا قلبي ويسعدك.', 'لا تنسى تاكل زين وتنام بدري.', 'دعواتي لك في كل صلاة.'],
+  friend: ['وينك؟ من زمان ما شفناك.', 'الحمد لله أمورك طيبة، استمتع بحياتك.', 'سمعت إن فيه مطعم جديد يجنن!'],
+  boss: ['الله يعطيك العافية على جهدك.', 'الشغل ماشي تمام، استمر.'],
+  spouse: ['الله لا يحرمني منك 🤍', 'اليوم كان طويل، تعال نسولف.', 'اشتقت لك 🥰'],
+  kids: ['متى نطلع نلعب؟ 😍', 'نبي آيس كريم! 🍦', 'شفت رسمتي؟ 🎨'],
+};
+
+/* decisions arrive as messages from the right person */
+const DEC_MSG = {
+  loan: { from: 'friend', msg: 'يا غالي، محتاج منك سلفة 3,000 ريال وأرجّعها لك قريب. تقدر؟' },
+  eid: { from: 'mom', msg: 'العيد قرّب يا قلبي. وش رايك نسويه كبير ولا بسيط؟' },
+  parents: { from: 'dad', msg: 'يا غالي، سقف البيت يبي له تصليح بـ 5,000 ريال وما معي الحين. تقدر تساعدني؟' },
+  offer: { from: 'friend', msg: 'سمعت إن شركة تعرض راتب أعلى 25% بس الدوام أطول. تبي أرشّحك لهم؟' },
+  invest: { from: 'dad', msg: 'قريبك يبي يفتح مقهى ويدوّر شريك بـ 20,000 ريال. فكّر زين قبل لا تقرر.' },
+  furn: { from: 'mom', msg: () => `جارتنا مسافرة وتبيع ${FURN[S.furn + 1].name} بنص السعر. تبيه؟` },
+  weekend: { from: 'boss', msg: 'نبي أحد يداوم الويكند هالشهر. تقدر؟' },
+  wedding_inv: { from: 'mom', msg: 'ولد عمك معرّس والكل يسأل عن الهدية. وش نسوي؟' },
+};
+const DEC_VALID = {
+  offer: () => !!S.job, weekend: () => !!S.job,
+  furn: () => home().id !== 'parents' && S.furn < 3,
+};
+function postDecision(d) {
+  const m = DEC_MSG[d.id];
+  say(m.from, typeof m.msg === 'function' ? m.msg() : m.msg, { dec: d.id, opts: d.o.map(o => o[0]) });
+}
+function expireDecisions() {
+  for (const k of Object.keys(S.chats)) for (const m of S.chats[k]) if (m.dec && !m.done && S.months - m.t > 3) { m.done = true; m.expired = true; }
+}
+
+/* advice: each line comes from a specific person */
+function adviceItems() {
+  const items = [], h = home(), age = ageY(), sp = S.partner ? spouseId() : null;
+  const add = (k, from, cond, text, go) => { if (cond) items.push({ k, from, text, go }); };
+  add('debt', 'dad', S.money < 0, 'الدين همّ بالليل وذلّ بالنهار. خفف المصاريف أو اشتغل دوام إضافي.', 'bank');
+  add('nojob', 'dad', !S.job && !S.study && !S.pension && age < 60, 'أول شي دوّر لك وظيفة، أي وظيفة. الخبرة تجي مع الوقت.', 'jobs');
+  add('health', 'mom', S.health < 40, 'صحتك رأس مالك يا قلبي. روح النادي وسوِّ فحص.', 'activities');
+  add('sad', 'friend', S.happiness < 35, 'شكلك مضغوط. تعال نطلع ونغيّر جو.', null);
+  add('rel', sp, married() && S.partner.rel < 40, 'أحس إنك مشغول عني هالأيام. خصص لي شوية وقت 🥺', null);
+  add('edu', 'dad', S.edu < 2 && !S.study && S.job && age < 35, 'الشهادة تفتح أبواب. سجّل دراسة وأنت تشتغل.', 'jobs');
+  add('indep', 'dad', h.id === 'parents' && S.job && S.money >= 4500 && age >= 21, 'كبرت ما شاء الله. وش رايك تستقل بسكن خاص؟', 'estate');
+  add('car', 'friend', !S.car && S.money >= 30000, 'المشاوير تاكل راتبك. اشترِ لك سيارة.', 'cars');
+  add('search', 'mom', !S.partner && h.tier >= 2 && age >= 22, 'متى نفرح فيك؟ خلنا ندور لك نصيب.', 'marriage');
+  add('cands', 'mom', !S.partner && S.candidates.length > 0, 'فيه ترشيحات تنتظر ردك، شوفها في تطبيق الزواج.', 'marriage');
+  add('eng', 'mom', engaged(), 'لا تطوّل الخطوبة يا قلبي. جهّز التكاليف وحدد الموعد.', 'marriage');
+  add('baby', 'mom', married() && !S.kids.length && !S.trying && !S.pregnancy && capacity() > famSize(), 'متى نشوف أحفادنا؟ البيت يبي له ضحكة أطفال.', sp ? 'chat:' + sp : null);
+  add('buy', 'dad', !S.home.owned && S.job && S.money >= priceOf(HOMES[4]) * 0.23, 'الإيجار فلوس رايحة. تقدر تشتري شقة تمليك.', 'estate');
+  add('rentout', 'dad', S.home.owned && !S.rentals.length && S.money >= 120000 && h.tier < 6, 'لو انتقلت لبيت أكبر لا تبيع القديم. أجّره وخليه يجيب لك دخل كل شهر.', 'estate');
+  add('biz', 'friend', !S.biz && S.job && S.workMonths >= 6 && S.money >= 20000, 'الراتب وحده ما يكفي دايم. افتح لك مشروع صغير بجانب الوظيفة.', 'biz');
+  add('city', 'friend', !S.flags.city && age >= 22 && S.money >= 15000, 'المدن تختلف في الرواتب والإيجارات. أبها أرخص وأهدأ، والرياض رواتبها أعلى.', 'cities');
+  add('legacy', 'dad', S.kids.length > 0 && age >= 50, 'اللي تبنيه اليوم يكمّلون عليه عيالك بعدك.', null);
+  add('spins', 'friend', M.spins >= 2, 'لفّيت العجلة؟ عندك لفات تنتظرك 🎡', null);
+  add('upg', 'dad', S.home.owned && S.home.upgrades.length < 5, 'طوّر بيتك. كل تجديد يرفع قيمته.', 'estate');
+  add('furn', 'mom', h.id !== 'parents' && S.furn < 2, 'البيت يبي له أثاث أحسن.', 'estate');
+  return items;
+}
+function deliverMessages() {
+  const items = adviceItems();
+  for (const c of contacts()) {
+    if (Math.random() > 0.38 || unreadOf(c.id) >= 3) continue;
+    const mine = items.filter(i => i.from === c.id && (S.said[i.k] === undefined || S.said[i.k] + 4 <= S.months));
+    if (mine.length) { const i = pick(mine); S.said[i.k] = S.months; say(c.id, i.text, i.go ? { go: i.go } : {}); }
+    else if (Math.random() < 0.3) say(c.id, pick(IDLE[c.role]));
+  }
+}
+function seedChats(old) {
+  if (!old) {
+    say('dad', `أهلًا يا ${S.name}، الله يوفقك في حياتك الجديدة. إذا احتجت شي دق علي.`);
+    say('mom', 'الله يحفظك يا قلبي. لا تنسى تاكل زين وتنام بدري.');
+    say('friend', `مبروك الاستقلال يا ${S.name}! أي شي تحتاجه أنا موجود 💪`);
+  } else {
+    say('mom', `الله يرحم ${old.name}. بيت العائلة بيتك يا قلبي، وأنا معك.`);
+    say('friend', `الله يرحم ${old.name}. أنا معك في كل شي.`);
+  }
+}
+
+/* quick replies inside chats: each action lives in exactly one place */
+const CHAT_ACTS = {
+  friends: { ic: '☕', label: 'نطلع نتقهوى', e: 20, cost: () => 400, fx: ['😊+7'], run: () => A.act('friends'), me: 'تعال نطلع نتقهوى', them: ['يلا! أحلى سوالف ☕', 'وصلت قبلك، ناقصنا بس القهوة ☕'] },
+  overtime: { ic: '⏱️', label: 'أبي دوام إضافي', e: 30, cost: () => 0, fx: ['💰+18%', '−😊3'], need: () => S.job ? null : 'يحتاج وظيفة', run: () => A.act('overtime'), me: 'أقدر أداوم ساعات زيادة هالشهر', them: ['ممتاز، سجّلتها لك ⏱️', 'الله يعطيك العافية، بتنزل مع الراتب'] },
+  outing: { ic: '🎡', label: 'نطلع طلعة', e: 20, cost: () => 700 + kidsHome().length * 200, fx: ['💞+8', '😊+4'], run: () => A.outing(), me: 'وش رايك نطلع طلعة حلوة؟', them: ['يلا! كنت أنتظر هالعزيمة 🥰', 'أحلى طلعة والله 🤍'] },
+  gift: { ic: '🎁', label: 'أرسل هدية', e: 0, cost: () => 1500, fx: ['💞+6'], run: () => A.gift(), me: 'جبت لك شي صغير 🎁', them: ['الله يخليك! ذوقك حلو 😍', 'ما كان له داعي بس شكرًا من قلبي 🤍'] },
+  talk: { ic: '💬', label: 'نسولف شوي', e: 10, cost: () => 0, fx: ['💞+4'], run: () => A.talk(), me: 'تعال نسولف شوي', them: ['أحلى وقت، تكلم 🤍', 'كنت أبي أقولك نفس الشي!'] },
+  kids: { ic: '🧸', label: 'نلعب مع العيال', e: 15, cost: () => 300, fx: ['😊+5', '💞+2'], run: () => A.kids(), me: 'يلا تعالوا نلعب!', them: ['ييي! 🥳', 'أحلى بابا/ماما في الدنيا! 😍'] },
+};
+function chatChips(c) {
+  const k = [];
+  const chip = key => {
+    const a = CHAT_ACTS[key], cost = a.cost();
+    k.push({ act: 'chatAct', arg: `${c.id}:${key}`, label: `${a.ic} ${a.label}`, sub: [...costOf(a.e, cost), ...a.fx].join(' · '), lock: (a.need && a.need()) || lockFor(a.e, cost) });
+  };
+  if (['dad', 'mom', 'friend'].includes(c.role)) k.push({ act: 'chatAsk', arg: c.id, label: '💬 وش رايك؟', sub: 'اسأله نصيحة' });
+  if (c.role === 'friend') chip('friends');
+  if (c.role === 'boss') chip('overtime');
+  if (c.role === 'spouse') {
+    chip('outing'); chip('gift'); chip('talk');
+    if (married()) k.push({ act: 'chatAct', arg: `${c.id}:baby`, label: S.pregnancy ? `🤰 حامل · ${S.pregnancy} أشهر` : S.trying ? '⏸️ نأجل الأطفال' : '👶 نبي أطفال', sub: S.trying ? 'تحاولون الحين' : 'فرصة كل شهر', lock: S.pregnancy ? 'حامل' : (!S.trying && capacity() < famSize() + 1) ? 'البيت ما يكفي' : null });
+  }
+  if (c.role === 'kids') chip('kids');
+  return k;
 }
 
 /* ================= scene ================= */
@@ -1301,7 +1464,19 @@ function sceneSVG() {
 }
 
 /* ================= render ================= */
-const TABS = [['life', '🎯', 'يومك'], ['work', '💼', 'الشغل'], ['home', '🏠', 'البيت'], ['family', '💍', 'العائلة'], ['log', '📜', 'السجل']];
+const APPS = [
+  { id: 'chats', ic: '💬', name: 'الدردشة', c: 'var(--accent)' },
+  { id: 'jobs', ic: '💼', name: 'الوظائف', c: 'var(--energy)' },
+  { id: 'biz', ic: '🏪', name: 'مشروعي', c: 'var(--coin)' },
+  { id: 'estate', ic: '🏠', name: 'العقار', c: 'var(--leaf)' },
+  { id: 'cars', ic: '🚗', name: 'السيارات', c: 'var(--heart)' },
+  { id: 'cities', ic: '🌆', name: 'المدن', c: 'var(--pool)' },
+  { id: 'marriage', ic: '💍', name: 'الزواج', c: 'var(--love)' },
+  { id: 'activities', ic: '🧘', name: 'أنشطتي', c: 'var(--joy)' },
+  { id: 'bank', ic: '🏦', name: 'البنك', c: 'var(--coin-deep)' },
+  { id: 'goals', ic: '🏆', name: 'إنجازاتي', c: 'var(--joy)' },
+  { id: 'log', ic: '📜', name: 'قصتي', c: 'var(--muted)' },
+];
 const bar = (cls, v) => `<div class="bar ${cls} ${v < 25 ? 'low' : ''}"><div style="width:${clamp(v, 0, 100)}%"></div></div>`;
 function tile({ act, arg, ic, name, fx = [], cost = [], lock, owned, badge, close }) {
   const dis = !!lock || owned;
@@ -1315,8 +1490,9 @@ const E = e => e ? `⚡${e}` : null;
 const coinChip = c => c ? `💰${short(c)}` : null;
 const costOf = (e, c) => [E(e), coinChip(c)].filter(Boolean);
 function lockFor(e, c) { return S.energy < e ? 'طاقتك خلصت' : S.money < c ? 'الفلوس ما تكفي' : null; }
+function appShell(id, body) { const a = appOf(id); return `<div class="appbar"><button class="back" data-act="back">→ رجوع</button><h2>${a.ic} ${a.name}</h2></div>${body}`; }
 
-function renderHud() {
+function renderTop() {
   const j = job();
   const role = j ? j.ic + ' ' + j.name : S.study ? '🎓 طالب' : S.pension ? '👴 متقاعد' : '🔎 بدون شغل';
   $('#hud').innerHTML = `
@@ -1328,37 +1504,56 @@ function renderHud() {
       <div class="stat" title="الصحة"><span class="ic">❤️</span>${bar('heart', S.health)}</div>
       <div class="stat" title="الطاقة"><span class="ic">⚡</span>${bar('energy', S.energy)}</div>
     </div>`;
-  const [sic, sname] = season();
-  $('#scene').innerHTML = sceneSVG() + `<span class="tag">${home().ic} ${home().name} · ${CT().name}</span><span class="season">${sic} ${MONTHS[monthIdx()]} · ${sname}</span>`;
-  $('#perks').innerHTML = `<button class="perk ${M.spins ? 'hot' : ''}" data-act="wheel">🎡 <span>عجلة الحظ</span> <b class="cnt">${M.spins}</b></button>
-    <button class="perk" data-act="dailyInfo" title="سلسلة الدخول">🔥 <b class="num">${streakShown()}</b></button>
-    <div class="perk lvl" title="الخبرة"><span>⭐ ${M.lvl}</span><div class="bar prog"><div style="width:${clamp(M.xp / lvlNeed(M.lvl) * 100, 0, 100)}%"></div></div></div>`;
-  const L = adviceList(), [text, tab] = L[ui.adv % L.length], [fic, fname] = advisor();
-  $('#majlis').innerHTML = `<div class="face">${fic}</div><div class="bubble"><span class="who-says">${fname} يقول في المجلس:</span><p>${text}</p>
-    <div class="acts">${tab && tab !== ui.tab ? `<button class="chipbtn go" data-act="tab" data-arg="${tab}">روح لها ←</button>` : ''}<button class="chipbtn" data-act="advice">اسأل المجلس 💬</button></div></div>`;
-  $('#tabs').innerHTML = TABS.map(([id, ic, n]) => `<button class="tab" role="tab" aria-selected="${ui.tab === id}" data-act="tab" data-arg="${id}"><span class="ti">${ic}</span>${n}</button>`).join('');
   const net = sum(incomes()) - sum(expenses());
   $('#net').innerHTML = `<span>كل شهر</span><b class="${net >= 0 ? 'plus' : 'minus'}">${net >= 0 ? '+' : ''}${money(net)}</b>`;
   $('#nextBtn').innerHTML = S.alive ? '<span class="cal">📅</span>الشهر التالي' : '<span class="cal">🕯️</span>النهاية';
 }
 
-const ACT_FX = { rest: ['😊+4', '❤️+1'], gym: ['❤️+4', '😊+1'], friends: ['😊+7'], checkup: ['❤️+6'], course: ['📈 +3 خبرة'], overtime: ['💰+18%', '−😊3'], travel: ['😊+14', '💞+10'] };
-function renderLife() {
-  const acts = ACTIVITIES.map(a => tile({ act: 'act', arg: a.id, ic: a.ic, name: a.name, fx: ACT_FX[a.id], cost: costOf(a.e, a.cost), lock: (a.need && a.need()) || lockFor(a.e, a.cost) })).join('');
-  const inc = incomes(), exp = expenses(), net = sum(inc) - sum(exp);
-  const got = GOALS.filter(g => S.flags[g.id]).length;
-  const dyn = S.dynasty.length ? `<section><h2>سلسلة العائلة</h2><div class="log">${S.dynasty.map(d => `<div class="log-item"><span class="li">🌳</span><div><div>الجيل ${d.gen}: ${esc(d.name)}</div><div class="when">عاش ${d.age} سنة · ثروة ${short(d.worth)} · ${d.kids} أبناء · ${d.goals} إنجاز</div></div></div>`).join('')}</div></section>` : '';
-  return `<section><div class="sec-h"><h2>وش تسوي هالشهر؟</h2><span class="muted small">⚡ باقي ${S.energy}</span></div><div class="tiles">${acts}</div></section>
-  <section><div class="sec-h"><h2>إنجازاتك</h2><span class="muted small">🏆 ${got}/${GOALS.length}</span></div>
-    <div class="goals">${GOALS.map(g => `<span class="goal ${S.flags[g.id] ? 'got' : ''}">${S.flags[g.id] ? g.ic : '🔒'} ${g.name}</span>`).join('')}</div></section>
-  <details class="budget"><summary><span>📒 وين تروح فلوسك؟</span><span class="${net >= 0 ? 'plus' : 'minus'}">${net >= 0 ? '+' : ''}${money(net)}</span></summary>
-    <table>${inc.map(([i, l, v]) => `<tr><td>${i} ${l}</td><td class="plus">+${money(v)}</td></tr>`).join('')}${exp.map(([i, l, v]) => `<tr><td>${i} ${l}</td><td class="minus">-${money(v)}</td></tr>`).join('')}</table>
-    <p class="muted small" style="margin:8px 0 0">💎 ثروتك مع البيت: ${money(netWorth())} ريال</p></details>
-  ${dyn}
-  <div><button class="btn ghost" data-act="restart">🔄 حياة جديدة</button></div>`;
+function appBadge(id) {
+  if (id === 'chats') return totalUnread();
+  if (id === 'jobs') return (!S.job && !S.study && !S.pension && ageY() < 60) ? '!' : 0;
+  if (id === 'marriage') return !S.partner ? S.candidates.length : (engaged() && home().tier >= 2 && capacity() >= famSize() + 1) ? '!' : 0;
+  return 0;
+}
+function renderHomeScreen() {
+  const [sic, sname] = season();
+  $('#scene').innerHTML = sceneSVG() + `<span class="tag">${home().ic} ${home().name} · ${CT().name}</span><span class="season">${sic} ${MONTHS[monthIdx()]} · ${sname}</span>`;
+  $('#perks').innerHTML = `<button class="perk ${M.spins ? 'hot' : ''}" data-act="wheel">🎡 <span>عجلة الحظ</span> <b class="cnt">${M.spins}</b></button>
+    <button class="perk" data-act="dailyInfo" title="سلسلة الدخول">🔥 <b class="num">${streakShown()}</b></button>
+    <div class="perk lvl" title="الخبرة"><span>⭐ ${M.lvl}</span><div class="bar prog"><div style="width:${clamp(M.xp / lvlNeed(M.lvl) * 100, 0, 100)}%"></div></div></div>`;
+  let best = null;
+  for (const c of contacts()) for (const m of chatOf(c.id)) if (m.w === 't' && !m.r && (!best || m.t >= best.m.t)) best = { c, m };
+  $('#notif').innerHTML = best ? `<button class="notif" data-act="chat" data-arg="${best.c.id}"><span class="ni">${best.c.ic}</span><div><b>${esc(best.c.name)}</b><p>${esc(best.m.x)}</p></div><span class="ub">${totalUnread()}</span></button>` : '';
+  $('#apps').innerHTML = APPS.map(a => { const b = appBadge(a.id); return `<button class="appico" data-act="open" data-arg="${a.id}" style="--c:${a.c}"><span class="ai">${a.ic}${b ? `<i class="bd">${b}</i>` : ''}</span><span class="an">${a.name}</span></button>`; }).join('');
 }
 
-function renderWork() {
+/* ---- chats ---- */
+function viewChats() {
+  const rows = contacts().map(c => {
+    const ms = chatOf(c.id), last = ms[ms.length - 1], u = unreadOf(c.id);
+    const pv = last ? `${last.w === 'm' ? 'أنت: ' : ''}${esc(last.x)}` : 'ابدأ الدردشة';
+    return `<button class="chat-row ${u ? 'unread' : ''}" data-act="chat" data-arg="${c.id}"><span class="av">${c.ic}</span><div><b>${esc(c.name)}${c.sub ? ` <small class="muted">· ${c.sub}</small>` : ''}</b><span class="pv">${pv}</span></div>${u ? `<span class="ub">${u}</span>` : '<span></span>'}</button>`;
+  }).join('');
+  return appShell('chats', `<div class="chat-list">${rows}</div><div class="hint">💡 القرارات توصلك هنا كرسائل من الشخص المناسب، ورد عليها بالأزرار.</div>`);
+}
+function viewChat(c) {
+  let last = -1, body = '';
+  for (const m of chatOf(c.id)) {
+    if (m.t !== last) { body += `<div class="day-sep">${MONTHS[(m.t + 8) % 12]} · عمر ${18 + Math.floor(m.t / 12)}</div>`; last = m.t; }
+    let extra = '';
+    if (m.go) extra += m.go.startsWith('chat:') ? `<button class="chipbtn go" data-act="chat" data-arg="${m.go.slice(5)}">💬 افتح الدردشة ←</button>` : `<button class="chipbtn go" data-act="open" data-arg="${m.go}">${appOf(m.go).ic} روح لـ${appOf(m.go).name} ←</button>`;
+    if (m.dec && !m.done) extra += `<div class="decopts">${m.opts.map((o, i) => `<button class="qchip primary" data-act="reply" data-arg="${c.id}:${m.dec}:${i}">${esc(o)}</button>`).join('')}</div>`;
+    if (m.expired) extra += '<small class="muted">⏳ انتهى العرض</small>';
+    body += `<div class="msg ${m.w}"><span>${esc(m.x)}</span>${extra}</div>`;
+  }
+  const chips = chatChips(c).map(k => `<button class="qchip" data-act="${k.act}" data-arg="${k.arg}" ${k.lock ? 'disabled' : ''}><b>${k.label}</b><small>${k.lock ? '🔒 ' + k.lock : k.sub}</small></button>`).join('');
+  return `<div class="chatview"><div class="appbar"><button class="back" data-act="back">→ الدردشات</button><span class="av sm">${c.ic}</span><div class="ttl"><b>${esc(c.name)}</b>${c.sub ? `<small>${c.sub}</small>` : ''}</div></div>
+    <div class="thread">${body || '<div class="empty">ما فيه رسائل بعد. اختر من الأزرار تحت.</div>'}</div>
+    ${chips ? `<div class="replies">${chips}</div>` : ''}</div>`;
+}
+
+/* ---- jobs ---- */
+function viewJobs() {
   const j = job();
   const cur = j ? `<div class="card hero"><div class="card-h"><span class="big">${j.ic}</span><div><b>${j.name}</b><span class="muted small">${S.job.m} شهر في الوظيفة</span></div><button class="btn danger" data-act="quit">استقالة</button></div>
       <div class="facts"><span class="fact">💰 <b>${money(S.job.salary)}</b> / شهر</span><span class="fact">⚡ ياخذ ${j.energy}</span></div>
@@ -1377,12 +1572,17 @@ function renderWork() {
     const lock = S.edu < x.edu ? `يبي ${EDU[x.edu].name}` : S.workMonths < x.exp ? `يبي خبرة ${x.exp} شهر` : ageY() >= 60 ? 'سن التقاعد' : S.energy < 10 ? 'طاقتك خلصت' : null;
     return tile({ act: 'apply', arg: x.id, ic: x.ic, name: x.name, fx: [`💰${short(wageOf(x))}`, x.sat > 0 ? '😊 مريحة' : x.sat < -1 ? '−😓 متعبة' : null].filter(Boolean), cost: ['تقديم ⚡10'], lock, owned: isCur, badge: isCur ? 'وظيفتك' : null });
   }).join('');
-  return `<section><h2>شغلك</h2>${cur}</section>${renderBiz()}
+  return appShell('jobs', `<section><h2>شغلك</h2>${cur}</section>
     <section><div class="sec-h"><h2>الدراسة</h2><span class="muted small">${EDU[S.edu].ic} ${EDU[S.edu].name} · خبرة ${S.workMonths} شهر</span></div>${edu || '<div class="empty">📜 وصلت لأعلى شهادة</div>'}</section>
-    <section><h2>الوظائف</h2><div class="tiles">${list}</div></section>`;
+    <section><h2>الوظائف المتاحة</h2><div class="tiles">${list}</div></section>
+    ${S.job ? '<div class="hint">⏱️ الدوام الإضافي في دردشة مديرك.</div><div><button class="chipbtn go" data-act="chat" data-arg="boss">💬 افتح دردشة المدير</button></div>' : ''}`);
 }
 
-function renderHome() {
+/* ---- business ---- */
+function viewBiz() { return appShell('biz', renderBiz()); }
+
+/* ---- estate ---- */
+function viewEstate() {
   const h = home(), Lo = S.home.loan;
   const cur = `<div class="card hero"><div class="card-h"><span class="big">${h.ic}</span><div><b>${h.name}</b><span class="muted small">${h.type === 'buy' ? '🔑 ملكك' : h.type === 'rent' ? '📄 إيجار' : '👨‍👩‍👦 مع الأهل'} · ${CT().ic} ${CT().name}</span></div><span></span></div>
     <div class="facts"><span class="fact">✨ راحة <b>${comfort()}</b></span><span class="fact">👨‍👩‍👧 ${famSize()}/${capacity()}</span>
@@ -1407,26 +1607,42 @@ function renderHome() {
     const price = x.type === 'rent' ? `📄 ${short(rentOf(x))}/شهر` : x.type === 'buy' ? `🏷️ ${short(priceOf(x))}` : '🆓 مجانًا';
     return tile({ act: 'homeSheet', arg: x.id, ic: x.ic, name: x.name, fx: [`👨‍👩‍👧 ${x.cap}`, `✨${x.comfort}`], cost: [price], lock: block === 'بيتك' ? null : block, owned: block === 'بيتك', badge: block === 'بيتك' ? 'بيتك' : null });
   }).join('');
-  const cars = CARS.map(c => {
-    const own = S.car && S.car.id === c.id;
-    return tile({ act: 'carSheet', arg: c.id, ic: c.ic, name: c.name, fx: [`😊+${c.happy}`], cost: [`🏷️ ${short(c.price)}`], owned: own, badge: own ? (S.car.loan ? `باقي ${S.car.loan.left} قسط` : 'سيارتك') : null });
-  }).join('');
-  const cities = CITIES.map(c => {
-    const here = c.id === S.city;
-    return tile({ act: 'citySheet', arg: c.id, ic: c.ic, name: c.name, fx: [`💼${pct(c.wage)}`, `🏠${pct(c.house)}`, c.joy ? `😊+${c.joy}` : null].filter(Boolean), owned: here, badge: here ? 'مدينتك' : c.id === S.homeCity ? 'بلدك' : null });
-  }).join('');
-  return `<section><h2>بيتك</h2>${cur}</section>${rentals}
+  return appShell('estate', `<section><h2>بيتك</h2>${cur}</section>${rentals}
     <section><div class="sec-h"><h2>طوّر بيتك</h2><span class="muted small">كل تجديد يرفع قيمة البيت</span></div><div class="tiles">${up}</div></section>
-    <section><h2>الكراج</h2><div class="tiles">${cars}</div></section>
-    <section><div class="sec-h"><h2>المدينة</h2><span class="muted small">الرواتب والأسعار تختلف</span></div><div class="tiles">${cities}</div></section>
-    <section><div class="sec-h"><h2>سوق العقار</h2><span class="muted small">اضغط على البيت لتشوف الخيارات</span></div><div class="tiles">${market}</div></section>`;
+    <section><div class="sec-h"><h2>سوق العقار</h2><span class="muted small">اضغط على البيت لتشوف الخيارات</span></div><div class="tiles">${market}</div></section>`);
 }
 
+/* ---- cars ---- */
+function viewCars() {
+  const c = car();
+  const cur = c ? `<div class="card hero"><div class="card-h"><span class="big">${c.ic}</span><div><b>${c.name}</b><span class="muted small">${S.car.loan ? `🧾 باقي ${S.car.loan.left} قسط` : '✅ ملكك بالكامل'}</span></div><span></span></div>
+      <div class="facts"><span class="fact">⛽ ${money(c.run)} / شهر</span><span class="fact">😊 +${c.happy}</span>${S.car.loan ? `<span class="fact">🧾 القسط ${money(S.car.loan.monthly)}</span>` : ''}<span class="fact">🔁 تنباع بـ ${money(tradeIn())}</span></div></div>`
+    : '<div class="empty">🚕 ما عندك سيارة. المشاوير تكلفك كل شهر، وممكن تتأخر على الدوام.</div>';
+  const list = CARS.map(x => {
+    const own = S.car && S.car.id === x.id;
+    return tile({ act: 'carSheet', arg: x.id, ic: x.ic, name: x.name, fx: [`😊+${x.happy}`], cost: [`🏷️ ${short(x.price)}`], owned: own, badge: own ? (S.car.loan ? `باقي ${S.car.loan.left} قسط` : 'سيارتك') : null });
+  }).join('');
+  return appShell('cars', `<section><h2>سيارتك</h2>${cur}</section><section><h2>المعرض</h2><div class="tiles">${list}</div></section>`);
+}
+
+/* ---- cities ---- */
+function viewCities() {
+  const c = CT();
+  const cur = `<div class="card hero"><div class="card-h"><span class="big">${c.ic}</span><div><b>${c.name}</b><span class="muted small">${c.note}</span></div><span></span></div>
+    <div class="facts"><span class="fact">💼 الرواتب ${pct(c.wage)}</span><span class="fact">🏠 العقار ${pct(c.house)}</span><span class="fact">🛒 المعيشة ${pct(c.live)}</span>${c.joy ? `<span class="fact">😊 +${c.joy}</span>` : ''}</div></div>`;
+  const list = CITIES.map(x => {
+    const here = x.id === S.city;
+    return tile({ act: 'citySheet', arg: x.id, ic: x.ic, name: x.name, fx: [`💼${pct(x.wage)}`, `🏠${pct(x.house)}`, x.joy ? `😊+${x.joy}` : null].filter(Boolean), owned: here, badge: here ? 'مدينتك' : x.id === S.homeCity ? 'بلدك' : null });
+  }).join('');
+  return appShell('cities', `<section><h2>مدينتك</h2>${cur}</section><section><div class="sec-h"><h2>انتقل إلى</h2><span class="muted small">النقل 6,000 ريال و30 طاقة</span></div><div class="tiles">${list}</div></section>`);
+}
+
+/* ---- marriage + kids ---- */
 function partnerFacts(p) {
   const t = trait(p);
   return `<div class="facts"><span class="fact">🎂 ${ageY() + p.ageOffset}</span><span class="fact">💼 ${p.job.name}${p.job.salary ? ` · ${short(p.job.salary)}` : ''}</span><span class="fact">${t.ic} ${t.name}: ${t.note}</span></div>`;
 }
-function renderFamily() {
+function viewMarriage() {
   const p = S.partner, pic = S.gender === 'm' ? '👩' : '👨';
   let top = '';
   if (!p) {
@@ -1437,38 +1653,72 @@ function renderFamily() {
   } else if (p.stage === 'engaged') {
     const ok = home().tier >= 2 && capacity() >= famSize() + 1;
     top = `<section><h2>${fianceWord()}</h2>
-      <div class="card hero"><div class="card-h"><span class="big">${pic}</span><div><b>${p.name}</b><span class="muted small">مخطوبين من ${p.months} شهر</span></div><button class="btn ghost" data-act="breakEng">فسخ</button></div>${bar('love', p.rel)}${partnerFacts(p)}</div>
-      ${ok ? '' : '<div class="empty">🏠 قبل الزواج لازم تسكن في شقة أو بيت مستقل. روح لتبويب البيت.</div>'}
+      <div class="card hero"><div class="card-h"><span class="big">${pic}</span><div><b>${p.name}</b><span class="muted small">مخطوبين من ${p.months} شهر</span></div><button class="btn ghost" data-act="breakEng">فسخ</button></div>${bar('love', p.rel)}${partnerFacts(p)}
+        <div><button class="chipbtn go" data-act="chat" data-arg="${spouseId()}">💬 افتح الدردشة</button></div></div>
+      ${ok ? '' : '<div class="empty">🏠 قبل الزواج لازم تسكن في شقة أو بيت مستقل. روح لتطبيق العقار.</div>'}
       <h3>اختر حفل الزواج</h3><div class="tiles">${WEDDINGS.map((w, i) => tile({ act: 'wedding', arg: i, ic: w.ic, name: w.name, fx: [`😊+${w.happy}`, w.rel ? `💞+${w.rel}` : w.sub], cost: costOf(30, w.cost), lock: !ok ? 'يبي بيت مستقل' : lockFor(30, w.cost) })).join('')}</div></section>`;
   } else {
-    const room = capacity() >= famSize() + 1, oc = 700 + kidsHome().length * 200;
-    const babyLock = S.pregnancy ? `🤰 باقي ${S.pregnancy} أشهر` : (!S.trying && !room) ? 'البيت ما يكفي' : null;
     top = `<section><h2>${spouseWord()}</h2>
-      <div class="card hero"><div class="card-h"><span class="big">${pic}</span><div><b>${p.name}</b><span class="muted small">💞 ${p.rel < 30 ? 'العلاقة تعبانة' : p.rel < 60 ? 'العلاقة عادية' : 'العلاقة ممتازة'}</span></div><span></span></div>${bar('love', p.rel)}${partnerFacts(p)}</div>
-      <div class="tiles">
-        ${tile({ act: 'outing', ic: '🎡', name: 'طلعة عائلية', fx: ['💞+8', '😊+4'], cost: costOf(20, oc), lock: lockFor(20, oc) })}
-        ${tile({ act: 'gift', ic: '🎁', name: 'هدية', fx: ['💞+6'], cost: costOf(0, 1500), lock: lockFor(0, 1500) })}
-        ${tile({ act: 'talk', ic: '💬', name: 'سوالف وفضفضة', fx: ['💞+4'], cost: costOf(10, 0), lock: lockFor(10, 0) })}
-        ${tile({ act: 'baby', ic: S.trying ? '⏸️' : '👶', name: S.trying ? 'نأجل الأطفال' : 'نبي أطفال', fx: [S.trying ? 'تحاولون الحين' : 'فرصة كل شهر'], lock: babyLock })}
-      </div></section>`;
+      <div class="card hero"><div class="card-h"><span class="big">${pic}</span><div><b>${p.name}</b><span class="muted small">💞 ${p.rel < 30 ? 'العلاقة تعبانة' : p.rel < 60 ? 'العلاقة عادية' : 'العلاقة ممتازة'}</span></div><span></span></div>${bar('love', p.rel)}${partnerFacts(p)}
+        <div class="hint">الطلعات والهدايا والأطفال في الدردشة 👇</div><div><button class="btn primary" data-act="chat" data-arg="${spouseId()}">💬 افتح دردشة ${esc(p.name)}</button></div></div></section>`;
   }
   const kh = kidsHome();
   const kids = S.kids.length ? `<div class="kids">${S.kids.map(k => { const y = Math.floor(k.m / 12); return `<div class="kid" style="${k.left ? 'opacity:.55' : ''}"><span class="k-ic">${y < 3 ? '👶' : k.g === 'm' ? (y < 13 ? '👦' : '🧑') : (y < 13 ? '👧' : '👩')}</span><b>${k.name}</b><span>${y} سنة${k.left ? ' · مستقل' : ''}</span></div>`; }).join('')}</div>
-    ${kh.length ? `<div class="tiles">${tile({ act: 'kids', ic: '🧸', name: 'وقت مع العيال', fx: ['😊+5', '💞+2'], cost: costOf(15, 300), lock: lockFor(15, 300) })}</div>` : ''}`
+    ${kh.length ? '<div><button class="chipbtn go" data-act="chat" data-arg="kids">💬 افتح دردشة العيال</button></div>' : ''}`
     : `<div class="empty">${married() ? '👶 للحين ما فيه أطفال' : '👨‍👩‍👧 الأطفال بعد الزواج'}</div>`;
-  return `${top}<section><h2>العيال</h2>${kids}</section>`;
+  return appShell('marriage', `${top}<section><h2>العيال</h2>${kids}</section>`);
 }
 
-function renderLog() {
-  if (!S.log.length) return '<div class="empty">📜 السجل فاضي. ابدأ أول شهر.</div>';
-  return `<section><h2>قصة حياتك</h2><div class="log">${S.log.slice(0, 120).map(l => `<div class="log-item"><span class="li">${l.ic || '•'}</span><div><div>${l.text}</div><div class="when">العمر ${18 + Math.floor(l.t / 12)} · ${MONTHS[(l.t + 8) % 12]}</div></div></div>`).join('')}</div></section>`;
+/* ---- activities ---- */
+const ACT_FX = { rest: ['😊+4', '❤️+1'], gym: ['❤️+4', '😊+1'], friends: ['😊+7'], checkup: ['❤️+6'], course: ['📈 +3 خبرة'], overtime: ['💰+18%', '−😊3'], travel: ['😊+14', '💞+10'] };
+function viewActivities() {
+  const acts = ACTIVITIES.filter(a => !['friends', 'overtime'].includes(a.id)).map(a => tile({ act: 'act', arg: a.id, ic: a.ic, name: a.name, fx: ACT_FX[a.id], cost: costOf(a.e, a.cost), lock: (a.need && a.need()) || lockFor(a.e, a.cost) })).join('');
+  return appShell('activities', `<section><div class="sec-h"><h2>وش تسوي هالشهر؟</h2><span class="muted small">⚡ باقي ${S.energy}</span></div><div class="tiles">${acts}</div></section>
+    <div class="hint">☕ طلعة الأصحاب في دردشة صديقك. <button class="chipbtn go" data-act="chat" data-arg="friend">💬 افتحها</button></div>`);
+}
+
+/* ---- bank ---- */
+function viewBank() {
+  const inc = incomes(), exp = expenses(), net = sum(inc) - sum(exp);
+  const loans = [];
+  if (S.home.loan) loans.push(`<tr><td>🏠 ${home().name}</td><td>باقي ${money(S.home.loan.balance)} · القسط ${money(S.home.loan.monthly)}</td></tr>`);
+  S.rentals.forEach(r => { if (r.loan) loans.push(`<tr><td>🏘️ ${rentalName(r)}</td><td>باقي ${money(r.loan.balance)} · القسط ${money(r.loan.monthly)}</td></tr>`); });
+  if (S.car && S.car.loan) loans.push(`<tr><td>🚗 ${car().name}</td><td>باقي ${S.car.loan.left} قسط · ${money(S.car.loan.monthly)}</td></tr>`);
+  return appShell('bank', `<div class="facts"><span class="fact">💰 رصيدك <b>${money(S.money)}</b></span><span class="fact">💎 ثروتك <b>${money(netWorth())}</b></span><span class="fact">📅 صافي الشهر <b class="${net >= 0 ? 'plus' : 'minus'}">${net >= 0 ? '+' : ''}${money(net)}</b></span></div>
+    <section><h2>الدخل والمصاريف</h2><div class="card"><table>${inc.map(([i, l, v]) => `<tr><td>${i} ${l}</td><td class="plus">+${money(v)}</td></tr>`).join('')}${exp.map(([i, l, v]) => `<tr><td>${i} ${l}</td><td class="minus">-${money(v)}</td></tr>`).join('')}</table></div></section>
+    <section><h2>الأقساط والتمويل</h2>${loans.length ? `<div class="card"><table>${loans.join('')}</table></div>` : '<div class="empty">🎉 ما عليك أقساط</div>'}</section>`);
+}
+
+/* ---- goals ---- */
+function viewGoals() {
+  const got = GOALS.filter(g => S.flags[g.id]).length;
+  const dyn = S.dynasty.length ? `<section><h2>سلسلة العائلة</h2><div class="log">${S.dynasty.map(d => `<div class="log-item"><span class="li">🌳</span><div><div>الجيل ${d.gen}: ${esc(d.name)}</div><div class="when">عاش ${d.age} سنة · ثروة ${short(d.worth)} · ${d.kids} أبناء · ${d.goals} إنجاز</div></div></div>`).join('')}</div></section>` : '';
+  return appShell('goals', `<div class="facts"><span class="fact">⭐ مستوى <b>${M.lvl}</b></span><span class="fact">🔥 أعلى سلسلة <b>${M.best}</b> يوم</span><span class="fact">🏆 ${got}/${GOALS.length}</span></div>
+    <section><h2>الإنجازات</h2><div class="goals">${GOALS.map(g => `<span class="goal ${S.flags[g.id] ? 'got' : ''}">${S.flags[g.id] ? g.ic : '🔒'} ${g.name}</span>`).join('')}</div></section>
+    ${dyn}<div><button class="btn ghost" data-act="restart">🔄 حياة جديدة</button></div>`);
+}
+
+/* ---- log ---- */
+function viewLog() {
+  const body = !S.log.length ? '<div class="empty">📜 السجل فاضي. ابدأ أول شهر.</div>'
+    : `<section><h2>قصة حياتك</h2><div class="log">${S.log.slice(0, 120).map(l => `<div class="log-item"><span class="li">${l.ic || '•'}</span><div><div>${l.text}</div><div class="when">العمر ${18 + Math.floor(l.t / 12)} · ${MONTHS[(l.t + 8) % 12]}</div></div></div>`).join('')}</div></section>`;
+  return appShell('log', body);
 }
 
 function render() {
   if (!S) return;
-  renderHud();
-  const R = { life: renderLife, work: renderWork, home: renderHome, family: renderFamily, log: renderLog };
-  $('#main').innerHTML = R[ui.tab]();
+  renderTop();
+  const atHome = !ui.app;
+  $('#homeScreen').hidden = !atHome; $('#main').hidden = atHome; $('#foot').hidden = !atHome;
+  document.body.classList.toggle('in-app', !atHome);
+  if (atHome) { renderHomeScreen(); return; }
+  const V = {
+    chats: () => { if (!ui.chat) return viewChats(); const c = contacts().find(x => x.id === ui.chat); if (!c) { ui.chat = null; return viewChats(); } return viewChat(c); },
+    jobs: viewJobs, biz: viewBiz, estate: viewEstate, cars: viewCars, cities: viewCities,
+    marriage: viewMarriage, activities: viewActivities, bank: viewBank, goals: viewGoals, log: viewLog,
+  };
+  $('#main').innerHTML = (V[ui.app] || viewLog)();
+  if (ui.chat) requestAnimationFrame(() => window.scrollTo(0, 1e6));
 }
 
 /* ================= save / boot ================= */
@@ -1483,7 +1733,7 @@ $('#startForm').addEventListener('submit', e => {
   S = newLife(name, document.querySelector('input[name="gender"]:checked').value, document.querySelector('input[name="city"]:checked').value);
   S.energy = monthlyEnergy();
   note(`بدأت حياة ${name} بعمر 18 في بيت الأهل`, 'life', '🌱');
-  ui.tab = 'life';
+  ui.app = null; ui.chat = null; seedChats();
   $('#start').hidden = true; $('#app').hidden = false;
   save(); render();
   setTimeout(checkDaily, 400);
@@ -1515,24 +1765,24 @@ document.addEventListener('click', e => {
     if (before.money !== S.money) bump('#coins');
   }
   if (pendingConfetti) { confetti(); pendingConfetti = false; }
-  if (name === 'tab') window.scrollTo({ top: Math.min(window.scrollY, $('#tabs').offsetTop - 70) });
+  if (['open', 'back', 'chat'].includes(name)) window.scrollTo(0, ui.chat ? 1e6 : 0);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden && S && S.alive && !S.decision) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden && S && S.alive) closeSheet(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => render());
 new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 function start(data) {
   loadMeta();
   S = migrate((data && data.S) || load());
-  if (data && data.tab) ui.tab = data.tab;
+  if (data && data.app) ui.app = data.app;
   if (!S) return showStart();
+  if (S.decision) { const d = DECISIONS.find(x => x.id === S.decision); S.decision = null; if (d) postDecision(d); }
   $('#app').hidden = false; $('#start').hidden = true;
   render();
   if (!S.alive) showEnd();
-  else if (S.decision) showMonth(snap());
   else setTimeout(checkDaily, 400);
 }
-window.claude?.hot?.snapshot?.(() => ({ S, tab: ui.tab }));
+window.claude?.hot?.snapshot?.(() => ({ S, app: ui.app }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();
 </script>
