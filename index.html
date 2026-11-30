@@ -213,9 +213,27 @@ label.lb { font-weight: 700; display: grid; gap: 6px; }
 @keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
 .bump { animation: bump .45s ease; }
 @keyframes bump { 40% { transform: scale(1.15); } }
+.perks { display: flex; gap: 8px; margin-top: 12px; align-items: stretch; }
+.perk { border: 2px solid var(--line); background: var(--surface); border-radius: 14px; padding: 5px 10px; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.perk.lvl { flex: 1; min-width: 0; cursor: default; }
+.perk.lvl .bar { flex: 1; min-width: 24px; }
+.perk .cnt { min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--coin); color: #3A2400; text-align: center; font-variant-numeric: tabular-nums; }
+.perk.hot { border-color: var(--coin); background: color-mix(in srgb, var(--coin) 18%, var(--surface)); animation: glow 1.6s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--coin) 30%, transparent); } }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.day { border: 2px solid var(--line); border-radius: 12px; padding: 6px 0; display: grid; justify-items: center; font-size: .75rem; color: var(--muted); }
+.day span { font-size: 1.2rem; line-height: 1.3; }
+.day.now { border-color: var(--coin); background: color-mix(in srgb, var(--coin) 20%, var(--surface)); color: var(--ink); }
+.day.done { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--ink); }
+.wheel-wrap { position: relative; width: 230px; height: 246px; margin: 0 auto; }
+.wheel { position: absolute; top: 16px; left: 0; width: 230px; height: 230px; border-radius: 50%; border: 6px solid var(--ink); transition: transform 4.2s cubic-bezier(.12,.72,.1,1); box-shadow: inset 0 0 0 3px var(--surface); }
+.wheel .wl { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; font-size: 1.7rem; display: grid; place-items: center; }
+.wheel-pointer { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 2; font-size: 1.9rem; line-height: 1; color: var(--ink); }
+.wheel-hub { position: absolute; left: 50%; top: 131px; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; background: var(--surface); border: 4px solid var(--ink); display: grid; place-items: center; z-index: 1; }
 @media (max-width: 420px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile .ico { font-size: 1.6rem; } }
 @media (prefers-reduced-motion: reduce) {
-  .clouds, .bob, .bar.low > div, .next.flip .cal, .sheet, .toast, .bump { animation: none !important; }
+  .clouds, .bob, .bar.low > div, .next.flip .cal, .sheet, .toast, .bump, .perk.hot { animation: none !important; }
+  .wheel { transition: none !important; }
   .float { animation-duration: .01s; }
 }
 </style>
@@ -224,6 +242,7 @@ label.lb { font-weight: 700; display: grid; gap: 6px; }
   <header class="hud"><div class="wrap hud-in" id="hud"></div></header>
   <div class="wrap">
     <div class="scene" id="scene"></div>
+    <div class="perks" id="perks"></div>
     <div class="majlis" id="majlis"></div>
     <nav class="tabs" id="tabs" role="tablist"></nav>
   </div>
@@ -276,6 +295,8 @@ const short = n => { const a = Math.abs(n); const s = a >= 1e6 ? (a / 1e6).toFix
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SAVE_KEY = 'dar-alomr-save-v2';
+const META_KEY = 'dar-alomr-meta-v1';
+const M = { streak: 0, best: 0, last: '', xp: 0, lvl: 1, spins: 0 };
 
 /* ================= data ================= */
 const EDU = [
@@ -340,6 +361,16 @@ const BIZ = [
   { id: 'cafe', ic: '☕', name: 'مقهى', cost: 80000, mean: 4200, sd: 3000, energy: 35, exp: 12 },
   { id: 'rest', ic: '🍽️', name: 'مطعم', cost: 250000, mean: 11000, sd: 8000, energy: 45, exp: 36 },
   { id: 'cont', ic: '🏗️', name: 'شركة مقاولات', cost: 650000, mean: 28000, sd: 22000, energy: 50, exp: 60 },
+];
+const WHEEL = [
+  { ic: '💰', t: '+2,000 ريال', w: 24, run() { S.money += 2000; } },
+  { ic: '😊', t: '+15 سعادة', w: 16, run() { S.happiness += 15; } },
+  { ic: '💰', t: '+8,000 ريال', w: 12, run() { S.money += 8000; } },
+  { ic: '⚡', t: 'طاقة كاملة', w: 16, run() { S.energy = 100; } },
+  { ic: '❤️', t: '+15 صحة', w: 14, run() { S.health += 15; } },
+  { ic: '⭐', t: '+150 خبرة', w: 10, run() { gainXp(150); } },
+  { ic: '🎟️', t: 'لفة مجانية', w: 7, run() { M.spins++; } },
+  { ic: '👑', t: '+50,000 ريال', w: 1, run() { S.money += 50000; } },
 ];
 const NAMES = {
   m: ['فيصل', 'عبدالله', 'ناصر', 'سلطان', 'خالد', 'يوسف', 'تركي', 'ماجد', 'بدر', 'سعود', 'نواف', 'عبدالعزيز'],
@@ -484,6 +515,7 @@ function goal(id) {
   S.flags[id] = true;
   const g = GOALS.find(x => x.id === id);
   note(`إنجاز جديد: ${g.name}!`, 'goal', '🏆');
+  gainXp(60);
   pendingConfetti = true;
   if (!inMonth) toast(`🏆 إنجاز: ${g.name}`);
 }
@@ -512,6 +544,7 @@ function spend(e, cost) {
   if (S.energy < e) { toast('⚡ طاقتك خلصت هالشهر'); return false; }
   if (cost && S.money < cost) { toast('💰 الفلوس ما تكفي'); return false; }
   S.energy -= e; S.money -= cost || 0;
+  gainXp(2);
   return true;
 }
 
@@ -695,6 +728,8 @@ function nextMonth() {
   clampAll();
   S.months++;
   if (S.months % 12 === 0) note(`كل عام وأنت بخير! صار عمرك ${ageY()}`, 'life', '🎂');
+  if (S.months % 6 === 0) { M.spins++; note('حصلت على لفة مجانية في عجلة الحظ', 'good', '🎡'); }
+  gainXp(8);
   S.energy = monthlyEnergy();
   S.peakWorth = Math.max(S.peakWorth, netWorth());
   checkGoals();
@@ -885,6 +920,54 @@ function migrate(x) {
   return x;
 }
 
+/* ---- engagement: daily streak, lucky wheel, levels ---- */
+const dayStr = d => d.toLocaleDateString('en-CA');
+const yesterdayStr = () => dayStr(new Date(Date.now() - 864e5));
+function loadMeta() { try { const r = localStorage.getItem(META_KEY); if (r) Object.assign(M, JSON.parse(r)); } catch (e) {} }
+function saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(M)); } catch (e) {} }
+const lvlNeed = l => 80 + 40 * l;
+function gainXp(n) {
+  M.xp += n;
+  while (M.xp >= lvlNeed(M.lvl)) {
+    M.xp -= lvlNeed(M.lvl); M.lvl++;
+    const m = 1500 + 300 * M.lvl;
+    S.money += m; M.spins++;
+    note(`ارتقيت للمستوى ${M.lvl}! جايزتك ${moneyT(m)} ولفة عجلة`, 'goal', '⭐');
+    pendingConfetti = true;
+    if (!inMonth) toast(`⭐ مستوى ${M.lvl}!`);
+  }
+}
+const streakShown = () => (M.last === dayStr(new Date()) || M.last === yesterdayStr()) ? M.streak : 0;
+const dailyNext = () => M.last === yesterdayStr() ? M.streak + 1 : 1;
+const dailyReward = n => ({ money: Math.min(1000 + 400 * (n - 1), 3400), spins: 1 + (n % 7 === 0 ? 2 : 0), bonus: n % 7 === 0 ? 10000 : 0 });
+function openDaily() {
+  const claimed = M.last === dayStr(new Date());
+  const n = claimed ? M.streak : dailyNext();
+  const cyc = ((n - 1) % 7) + 1, r = dailyReward(claimed ? n + 1 : n);
+  const days = [1, 2, 3, 4, 5, 6, 7].map(d => `<div class="day ${d < cyc || (d === cyc && claimed) ? 'done' : d === cyc ? 'now' : ''}"><span>${d === 7 ? '🎁' : '💰'}</span><b>${d}</b></div>`).join('');
+  openSheet(`<div class="big-ic">${claimed ? '🔥' : '🎁'}</div><h2>${claimed ? `سلسلتك ${n} يوم` : 'هدية اليوم'}</h2>
+    <p class="sub">${claimed ? 'استلمت هدية اليوم. ارجع بكرة وكمّل السلسلة' : n > 1 ? `دخولك اليوم رقم ${n} على التوالي` : 'ابدأ سلسلة دخول يومية'}</p>
+    <div class="days">${days}</div>
+    <div class="facts" style="justify-content:center">${claimed ? '<span class="fact">بكرة:</span>' : ''}<span class="fact">💰 +${fmt(r.money + r.bonus)} ريال</span><span class="fact">🎟️ ${r.spins} ${r.spins > 2 ? 'لفات' : 'لفة'}</span></div>
+    <div class="row-btns">${claimed ? '<button class="btn primary" data-modal="cancel">تمام</button>' : '<button class="btn primary" data-act="claimDaily">استلم الهدية 🎁</button>'}</div>`);
+}
+function checkDaily() {
+  if (!S || !S.alive || !$('#modal').hidden || !$('#start').hidden) return;
+  if (M.last !== dayStr(new Date())) openDaily();
+}
+let spinning = false, wheelRot = 0;
+function openWheel() {
+  wheelRot = 0; spinning = false;
+  const cols = ['var(--coin)', 'var(--energy)', 'var(--accent)', 'var(--heart)', 'var(--joy)', 'var(--love)', 'var(--leaf)', 'var(--coin-deep)'];
+  const grad = cols.map((c, i) => `${c} ${i * 45}deg ${(i + 1) * 45}deg`).join(', ');
+  const labels = WHEEL.map((w, i) => { const a = i * 45 + 22.5; return `<span class="wl" style="transform:rotate(${a}deg) translateY(-82px) rotate(${-a}deg)">${w.ic}</span>`; }).join('');
+  openSheet(`<h2>🎡 عجلة الحظ</h2>
+    <div class="wheel-wrap"><div class="wheel-pointer">▼</div><div class="wheel" id="wheel" style="background:conic-gradient(${grad})">${labels}</div><div class="wheel-hub">⭐</div></div>
+    <p class="sub" id="wheelRes">لفّ واكسب جايزة</p>
+    <div class="row-btns"><button class="btn ghost" data-modal="cancel">إغلاق</button><button class="btn primary" id="spinBtn" data-act="spin" ${M.spins > 0 ? '' : 'disabled'}>لفّ 🎟️ <span class="num" id="spinCount">${M.spins}</span></button></div>
+    <p class="sub small">لفة مجانية كل 6 أشهر في اللعبة، ولفة مع هدية كل يوم، ولفة مع كل مستوى جديد</p>`);
+}
+
 /* ---- home sheet (sell or rent out the old house) ---- */
 function openHomeSheet(id) {
   const h = HOMES.find(x => x.id === id);
@@ -926,7 +1009,7 @@ const A = {
     const d = DECISIONS.find(x => x.id === S.decision);
     S.decision = null;
     const res = d.o[+i][1]();
-    note(res, 'info', d.ic);
+    note(res, 'info', d.ic); gainXp(5);
     closeSheet(); toast(`${d.ic} ${res}`);
   },
   advice() { ui.adv++; },
@@ -1002,6 +1085,38 @@ const A = {
     if (married() && S.partner.job.salary) S.partner.job.salary = Math.round(S.partner.job.salary * ratio / 100) * 100;
     S.city = id; S.happiness -= 4; S.energy = Math.max(0, S.energy - 30);
     note(`انتقلت إلى ${c.name}، وسكنت في ${h.name}`, 'life', c.ic); checkGoals();
+  },
+  wheel() { openWheel(); },
+  dailyInfo() { openDaily(); },
+  claimDaily() {
+    if (M.last === dayStr(new Date())) return;
+    const n = dailyNext(), r = dailyReward(n);
+    M.streak = n; M.best = Math.max(M.best, n); M.last = dayStr(new Date());
+    S.money += r.money + r.bonus; M.spins += r.spins;
+    note(`هدية اليوم (اليوم ${n}): ${moneyT(r.money + r.bonus)} ولفة عجلة`, 'good', '🎁');
+    if (r.bonus) pendingConfetti = true;
+    saveMeta(); openWheel();
+  },
+  spin() {
+    if (spinning || M.spins <= 0) return;
+    const el = $('#wheel'); if (!el) return;
+    spinning = true; M.spins--; saveMeta();
+    $('#spinBtn').disabled = true; $('#spinCount').textContent = M.spins;
+    let r = Math.random() * WHEEL.reduce((a, x) => a + x.w, 0), i = 0;
+    for (; i < WHEEL.length - 1; i++) { r -= WHEEL[i].w; if (r <= 0) break; }
+    const ang = i * 45 + 22.5 + rnd(-14, 14);
+    wheelRot = Math.ceil(wheelRot / 360) * 360 + 360 * 5 - ang;
+    el.style.transform = `rotate(${wheelRot}deg)`;
+    setTimeout(() => {
+      spinning = false;
+      const w = WHEEL[i], before = snap();
+      w.run(); clampAll(); save(); render();
+      const res = $('#wheelRes'); if (res) res.innerHTML = `${w.ic} <b>${w.t}</b>`;
+      const btn = $('#spinBtn'); if (btn) btn.disabled = M.spins <= 0;
+      const cnt = $('#spinCount'); if (cnt) cnt.textContent = M.spins;
+      if (pendingConfetti || i === 7) { confetti(); pendingConfetti = false; }
+      floatAt($('#coins'), deltas(before, snap()));
+    }, reduced ? 60 : 4300);
   },
   heir(i) { nextGen(+i); },
   payLoan() {
@@ -1088,6 +1203,7 @@ function adviceList() {
   add(!S.biz && S.job && S.workMonths >= 6 && S.money >= 20000, 'الراتب وحده ما يكفي دايم. افتح لك مشروع صغير بجانب الوظيفة.', 'work');
   add(!S.flags.city && age >= 22 && S.money >= 15000, 'المدن تختلف في الرواتب والإيجارات. أبها أرخص وأهدأ، والرياض رواتبها أعلى.', 'home');
   add(S.kids.length > 0 && age >= 50, 'اللي تبنيه اليوم يكمّلون عليه عيالك بعدك.', 'family');
+  add(M.spins >= 2, 'عندك لفات في عجلة الحظ تنتظرك. لفّها وجرّب حظك!', null);
   add(S.home.owned && S.home.upgrades.length < 5, 'طوّر بيتك. كل تجديد يرفع قيمته.', 'home');
   add(h.id !== 'parents' && S.furn < 2, 'البيت يبي له أثاث أحسن.', 'home');
   if (!L.length) L.push([pick(['القناعة كنز ما يفنى.', 'اللي ما يدبّر راتبه، راتبه يدبّره.', 'خلّ لك قرشك الأبيض ليومك الأسود.', 'الحمد لله، أمورك طيبة. استمتع بحياتك.']), null]);
@@ -1196,8 +1312,8 @@ function tile({ act, arg, ic, name, fx = [], cost = [], lock, owned, badge, clos
   </button>`;
 }
 const E = e => e ? `⚡${e}` : null;
-const M = c => c ? `💰${short(c)}` : null;
-const costOf = (e, c) => [E(e), M(c)].filter(Boolean);
+const coinChip = c => c ? `💰${short(c)}` : null;
+const costOf = (e, c) => [E(e), coinChip(c)].filter(Boolean);
 function lockFor(e, c) { return S.energy < e ? 'طاقتك خلصت' : S.money < c ? 'الفلوس ما تكفي' : null; }
 
 function renderHud() {
@@ -1214,6 +1330,9 @@ function renderHud() {
     </div>`;
   const [sic, sname] = season();
   $('#scene').innerHTML = sceneSVG() + `<span class="tag">${home().ic} ${home().name} · ${CT().name}</span><span class="season">${sic} ${MONTHS[monthIdx()]} · ${sname}</span>`;
+  $('#perks').innerHTML = `<button class="perk ${M.spins ? 'hot' : ''}" data-act="wheel">🎡 <span>عجلة الحظ</span> <b class="cnt">${M.spins}</b></button>
+    <button class="perk" data-act="dailyInfo" title="سلسلة الدخول">🔥 <b class="num">${streakShown()}</b></button>
+    <div class="perk lvl" title="الخبرة"><span>⭐ ${M.lvl}</span><div class="bar prog"><div style="width:${clamp(M.xp / lvlNeed(M.lvl) * 100, 0, 100)}%"></div></div></div>`;
   const L = adviceList(), [text, tab] = L[ui.adv % L.length], [fic, fname] = advisor();
   $('#majlis').innerHTML = `<div class="face">${fic}</div><div class="bubble"><span class="who-says">${fname} يقول في المجلس:</span><p>${text}</p>
     <div class="acts">${tab && tab !== ui.tab ? `<button class="chipbtn go" data-act="tab" data-arg="${tab}">روح لها ←</button>` : ''}<button class="chipbtn" data-act="advice">اسأل المجلس 💬</button></div></div>`;
@@ -1353,7 +1472,7 @@ function render() {
 }
 
 /* ================= save / boot ================= */
-function save() { try { if (S) localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { if (S) localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} saveMeta(); }
 function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 function load() { try { const r = localStorage.getItem(SAVE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
 function showStart() { $('#start').hidden = false; $('#app').hidden = true; setTimeout(() => $('#pname').focus(), 50); }
@@ -1367,6 +1486,7 @@ $('#startForm').addEventListener('submit', e => {
   ui.tab = 'life';
   $('#start').hidden = true; $('#app').hidden = false;
   save(); render();
+  setTimeout(checkDaily, 400);
 });
 
 document.addEventListener('click', e => {
@@ -1402,6 +1522,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => re
 new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 function start(data) {
+  loadMeta();
   S = migrate((data && data.S) || load());
   if (data && data.tab) ui.tab = data.tab;
   if (!S) return showStart();
@@ -1409,6 +1530,7 @@ function start(data) {
   render();
   if (!S.alive) showEnd();
   else if (S.decision) showMonth(snap());
+  else setTimeout(checkDaily, 400);
 }
 window.claude?.hot?.snapshot?.(() => ({ S, tab: ui.tab }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
