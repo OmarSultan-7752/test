@@ -409,6 +409,18 @@ const WHEEL = [
   { ic: '🎟️', t: 'لفة مجانية', w: 7, run() { M.spins++; } },
   { ic: '👑', t: '+50,000 ريال', w: 1, run() { S.money += 50000; } },
 ];
+const CHARGE = [
+  { id: 'sleep', ic: '😴', name: 'نوم مبكر', cost: 0, gain: 10, fx: ['❤️+1'], run() { S.health += 1; } },
+  { id: 'coffee', ic: '☕', name: 'قهوة مختصة', cost: 150, gain: 10, fx: [], run() {} },
+  { id: 'spa', ic: '💆', name: 'سبا ومساج', cost: 1800, gain: 25, fx: ['😊+4'], run() { S.happiness += 4; } },
+  { id: 'resort', ic: '🏖️', name: 'منتجع ويكند', cost: 5000, gain: 45, fx: ['😊+8', '❤️+3'], run() { S.happiness += 8; S.health += 3; } },
+];
+const SERVICES = [
+  { id: 'maid', ic: '🧹', name: 'عاملة منزلية', cost: 1800, gain: 12, need: () => home().id !== 'parents' ? null : 'بيتك مع الأهل' },
+  { id: 'driver', ic: '🚘', name: 'سائق خاص', cost: 2500, gain: 8 },
+  { id: 'meals', ic: '🍱', name: 'اشتراك وجبات', cost: 1200, gain: 6 },
+  { id: 'manager', ic: '🧑‍💼', name: 'مدير للمشروع', cost: 3000, gain: 15, need: () => S.biz ? null : 'يحتاج مشروع' },
+];
 const NAMES = {
   m: ['فيصل', 'عبدالله', 'ناصر', 'سلطان', 'خالد', 'يوسف', 'تركي', 'ماجد', 'بدر', 'سعود', 'نواف', 'عبدالعزيز'],
   f: ['نورة', 'سارة', 'ريم', 'لمى', 'هند', 'العنود', 'دانة', 'منيرة', 'جود', 'شهد', 'أسيل', 'رزان'],
@@ -454,7 +466,7 @@ let inMonth = false;
 
 function newLife(name, gender, cityId = 'jeddah') {
   return {
-    v: 3, city: cityId, homeCity: cityId, gen: 1, dynasty: [], rentals: [], biz: null, chats: {}, said: {}, name, gender, months: 0, money: 5000, happiness: 60, health: 88, energy: 100,
+    v: 3, city: cityId, homeCity: cityId, gen: 1, dynasty: [], rentals: [], biz: null, chats: {}, said: {}, svc: {}, used: {}, name, gender, months: 0, money: 5000, happiness: 60, health: 88, energy: 100,
     edu: 0, study: null, job: null, workMonths: 0, pension: 0, car: null,
     home: { id: 'parents', owned: false, value: 0, loan: null, upgrades: [], rentMod: 1 },
     furn: 0, partner: null, candidates: [], trying: false, pregnancy: 0, kids: [], lowRel: 0,
@@ -522,6 +534,7 @@ function expenses() {
   if (c) l.push(['⛽', 'بنزين وتأمين', c.run]); else l.push(['🚕', 'مشاوير وتوصيل', h.id === 'parents' ? 300 : 550]);
   if (S.car && S.car.loan) l.push(['🚗', 'قسط السيارة', S.car.loan.monthly]);
   S.rentals.forEach(r => { if (r.loan) l.push(['🏦', 'قسط عقار مؤجر', r.loan.monthly]); });
+  SERVICES.forEach(d => { if (svcOn(d)) l.push([d.ic, d.name, d.cost]); });
   const kc = kidsHome().reduce((s, k) => s + kidCost(k), 0);
   if (kc) l.push(['🧸', 'الأطفال', kc]);
   if (S.study) l.push(['🎓', 'رسوم الدراسة', EDU[S.study.level].fee]);
@@ -531,15 +544,21 @@ function expenses() {
 const sum = l => l.reduce((s, x) => s + x[2], 0);
 const netWorth = () => S.money + (S.home.owned ? S.home.value - (S.home.loan ? S.home.loan.balance : 0) : 0) + S.rentals.reduce((a, r) => a + r.value - (r.loan ? r.loan.balance : 0), 0) + bizSale();
 const salaries = () => (S.job ? S.job.salary : 0) + (married() ? S.partner.job.salary : 0);
-function monthlyEnergy() {
-  let e = 100;
-  if (S.job) e -= job().energy;
-  if (S.study) e -= EDU[S.study.level].energy;
-  if (S.biz) e -= bizOf().energy;
-  if (S.health < 30) e -= 15;
-  if (S.pregnancy && S.gender === 'f') e -= 15;
-  return Math.max(10, e);
+const svcOn = d => !!S.svc[d.id] && !(d.need && d.need());
+function energyParts() {
+  const p = [];
+  const cb = Math.min(10, Math.round(comfort() * 0.6));
+  if (cb > 0) p.push(['🛋️', 'راحة بيتك', cb]);
+  if (S.happiness >= 75) p.push(['😊', 'مزاجك حلو', 4]);
+  SERVICES.forEach(d => { if (svcOn(d)) p.push([d.ic, d.name, d.gain]); });
+  if (S.job) p.push(['💼', job().name, -job().energy]);
+  if (S.study) p.push(['🎓', 'الدراسة', -EDU[S.study.level].energy]);
+  if (S.biz) p.push(['🏪', bizOf().name, -bizOf().energy]);
+  if (S.health < 30) p.push(['🤒', 'صحتك ضعيفة', -15]);
+  if (S.pregnancy && S.gender === 'f') p.push(['🤰', 'الحمل', -15]);
+  return p;
 }
+function monthlyEnergy() { return clamp(100 + energyParts().reduce((a, x) => a + x[2], 0), 10, 100); }
 
 function note(text, kind = 'info', ic = '•') {
   S.log.unshift({ t: S.months, text, kind, ic });
@@ -578,7 +597,7 @@ function clampAll() {
   if (S.partner) S.partner.rel = clamp(S.partner.rel, 0, 100);
 }
 function spend(e, cost) {
-  if (S.energy < e) { toast('⚡ طاقتك خلصت هالشهر'); return false; }
+  if (S.energy < e) { toast('⚡ طاقتك خلصت. اشحنها من تطبيق 🔋 طاقتي'); return false; }
   if (cost && S.money < cost) { toast('💰 الفلوس ما تكفي'); return false; }
   S.energy -= e; S.money -= cost || 0;
   gainXp(2);
@@ -769,7 +788,7 @@ function nextMonth() {
   if (S.months % 6 === 0) { M.spins++; note('حصلت على لفة مجانية في عجلة الحظ', 'good', '🎡'); }
   gainXp(8);
   expireDecisions(); deliverMessages();
-  S.energy = monthlyEnergy();
+  S.energy = monthlyEnergy(); S.used = {};
   S.peakWorth = Math.max(S.peakWorth, netWorth());
   checkGoals();
   if (S.health <= 0) die('تعبت صحتك كثير.');
@@ -780,6 +799,7 @@ function nextMonth() {
   inMonth = false;
 }
 function collectDebt() {
+  S.svc = {};
   if (S.car) { const v = tradeIn(); S.money += v; note(`البنك باع سيارتك لسداد الديون (${moneyT(v)})`, 'bad', '🚫'); S.car = null; }
   while (S.money < -40000 && S.rentals.length) { const r = S.rentals.shift(), v = rentalSale(r); S.money += v; note(`البنك باع ${rentalName(r)} المؤجر لسداد الديون`, 'bad', '🏚️'); }
   if (S.money < -40000 && S.biz) { const v = bizSale(); S.money += v; note(`بعت مشروعك بـ ${moneyT(v)} لسداد الديون`, 'bad', '🚫'); S.biz = null; }
@@ -954,7 +974,7 @@ function migrate(x) {
   if (!x) return x;
   x.city = x.city || 'jeddah'; x.homeCity = x.homeCity || x.city; x.gen = x.gen || 1;
   x.dynasty = x.dynasty || []; x.rentals = x.rentals || []; x.biz = x.biz || null;
-  x.chats = x.chats || {}; x.said = x.said || {};
+  x.chats = x.chats || {}; x.said = x.said || {}; x.svc = x.svc || {}; x.used = x.used || {};
   return x;
 }
 
@@ -1186,6 +1206,23 @@ const A = {
       floatAt($('#coins'), deltas(before, snap()));
     }, reduced ? 60 : 4300);
   },
+  charge(id) {
+    const c = CHARGE.find(x => x.id === id);
+    if (S.used[id]) { toast('استخدمتها هالشهر'); return false; }
+    if (S.money < c.cost) { toast('💰 الفلوس ما تكفي'); return false; }
+    S.money -= c.cost; S.energy = Math.min(100, S.energy + c.gain); S.used[id] = true;
+    c.run(); gainXp(2); note(`${c.name}: رجعت لك الطاقة`, 'good', c.ic);
+    return true;
+  },
+  svc(id) {
+    const d = SERVICES.find(x => x.id === id);
+    if (S.svc[id]) { delete S.svc[id]; note(`ألغيت ${d.name}`, 'info', d.ic); toast(`ألغيت ${d.name}`); return true; }
+    if (d.need && d.need()) { toast(d.need()); return false; }
+    if (S.money < d.cost) { toast('💰 الفلوس ما تكفي'); return false; }
+    S.svc[id] = true; S.energy = Math.min(100, S.energy + d.gain);
+    note(`اشتركت في ${d.name}: +${d.gain} طاقة كل شهر`, 'life', d.ic);
+    return true;
+  },
   heir(i) { nextGen(+i); },
   payLoan() {
     const b = Math.round(S.home.loan.balance);
@@ -1330,6 +1367,8 @@ function adviceItems() {
   add('spins', 'friend', M.spins >= 2, 'لفّيت العجلة؟ عندك لفات تنتظرك 🎡', null);
   add('upg', 'dad', S.home.owned && S.home.upgrades.length < 5, 'طوّر بيتك. كل تجديد يرفع قيمته.', 'estate');
   add('furn', 'mom', h.id !== 'parents' && S.furn < 2, 'البيت يبي له أثاث أحسن.', 'estate');
+  add('tired', 'friend', S.energy < 25 && S.money >= 150, 'شكلك مرهق! اشحن طاقتك قبل لا تخلص عليك.', 'activities');
+  add('svc', 'mom', monthlyEnergy() < 50 && S.money >= 8000 && !SERVICES.some(svcOn), 'يا قلبي لا تتعب نفسك. عاملة أو سائق يوفّرون عليك طاقة كل شهر.', 'activities');
   return items;
 }
 function deliverMessages() {
@@ -1472,15 +1511,15 @@ const APPS = [
   { id: 'cars', ic: '🚗', name: 'السيارات', c: 'var(--heart)' },
   { id: 'cities', ic: '🌆', name: 'المدن', c: 'var(--pool)' },
   { id: 'marriage', ic: '💍', name: 'الزواج', c: 'var(--love)' },
-  { id: 'activities', ic: '🧘', name: 'أنشطتي', c: 'var(--joy)' },
+  { id: 'activities', ic: '🔋', name: 'طاقتي', c: 'var(--joy)' },
   { id: 'bank', ic: '🏦', name: 'البنك', c: 'var(--coin-deep)' },
   { id: 'goals', ic: '🏆', name: 'إنجازاتي', c: 'var(--joy)' },
   { id: 'log', ic: '📜', name: 'قصتي', c: 'var(--muted)' },
 ];
 const bar = (cls, v) => `<div class="bar ${cls} ${v < 25 ? 'low' : ''}"><div style="width:${clamp(v, 0, 100)}%"></div></div>`;
-function tile({ act, arg, ic, name, fx = [], cost = [], lock, owned, badge, close }) {
+function tile({ act, arg, ic, name, fx = [], cost = [], lock, owned, badge, close, on }) {
   const dis = !!lock || owned;
-  return `<button class="tile ${owned ? 'owned' : ''}" data-act="${act || ''}" ${arg != null ? `data-arg="${arg}"` : ''} ${dis ? 'disabled' : ''}>
+  return `<button class="tile ${owned || on ? 'owned' : ''}" data-act="${act || ''}" ${arg != null ? `data-arg="${arg}"` : ''} ${dis ? 'disabled' : ''}>
     ${badge ? `<span class="badge">${badge}</span>` : ''}<span class="ico">${ic}</span><span class="tn">${name}</span>
     ${fx.length ? `<span class="fx">${fx.map(f => `<span class="${f.startsWith('−') ? 'neg' : ''}">${f}</span>`).join('')}</span>` : ''}
     ${lock && lock !== true ? `<span class="lock">🔒 ${lock}</span>` : cost.length ? `<span class="cost">${cost.map(c => `<span>${c}</span>`).join('')}</span>` : ''}
@@ -1489,7 +1528,7 @@ function tile({ act, arg, ic, name, fx = [], cost = [], lock, owned, badge, clos
 const E = e => e ? `⚡${e}` : null;
 const coinChip = c => c ? `💰${short(c)}` : null;
 const costOf = (e, c) => [E(e), coinChip(c)].filter(Boolean);
-function lockFor(e, c) { return S.energy < e ? 'طاقتك خلصت' : S.money < c ? 'الفلوس ما تكفي' : null; }
+function lockFor(e, c) { return S.energy < e ? 'طاقتك خلصت (اشحنها من 🔋)' : S.money < c ? 'الفلوس ما تكفي' : null; }
 function appShell(id, body) { const a = appOf(id); return `<div class="appbar"><button class="back" data-act="back">→ رجوع</button><h2>${a.ic} ${a.name}</h2></div>${body}`; }
 
 function renderTop() {
@@ -1511,6 +1550,7 @@ function renderTop() {
 
 function appBadge(id) {
   if (id === 'chats') return totalUnread();
+  if (id === 'activities') return S.energy < 25 ? '⚡' : 0;
   if (id === 'jobs') return (!S.job && !S.study && !S.pension && ageY() < 60) ? '!' : 0;
   if (id === 'marriage') return !S.partner ? S.candidates.length : (engaged() && home().tier >= 2 && capacity() >= famSize() + 1) ? '!' : 0;
   return 0;
@@ -1672,8 +1712,20 @@ function viewMarriage() {
 /* ---- activities ---- */
 const ACT_FX = { rest: ['😊+4', '❤️+1'], gym: ['❤️+4', '😊+1'], friends: ['😊+7'], checkup: ['❤️+6'], course: ['📈 +3 خبرة'], overtime: ['💰+18%', '−😊3'], travel: ['😊+14', '💞+10'] };
 function viewActivities() {
+  const parts = energyParts(), total = monthlyEnergy();
+  const rows = parts.map(([ic, l, v]) => `<tr><td>${ic} ${l}</td><td class="${v >= 0 ? 'plus' : 'minus'}"><span class="num">${v >= 0 ? '+' : '−'}${Math.abs(v)}</span></td></tr>`).join('');
+  const card = `<div class="card hero"><div class="card-h"><span class="big">🔋</span><div><b>طاقتك الحين ${Math.round(S.energy)}</b><span class="muted small">تتجدد كل شهر إلى ${total}</span></div><span></span></div>${bar('energy', S.energy)}
+    <details class="budget"><summary><span>وين تروح طاقتك؟</span><span class="muted small">اضغط</span></summary><table><tr><td>🔋 الأساس</td><td>100</td></tr>${rows}<tr class="total"><td>طاقتك كل شهر</td><td>${total}</td></tr></table></details></div>`;
+  const charge = CHARGE.map(c => tile({ act: 'charge', arg: c.id, ic: c.ic, name: c.name, fx: [`⚡+${c.gain}`, ...c.fx], cost: c.cost ? [`💰${short(c.cost)}`] : ['مجانًا'], lock: S.used[c.id] ? 'استخدمتها هالشهر' : S.money < c.cost ? 'الفلوس ما تكفي' : S.energy >= 100 ? 'طاقتك كاملة' : null })).join('');
+  const svcs = SERVICES.map(d => {
+    const on = svcOn(d);
+    return tile({ act: 'svc', arg: d.id, ic: d.ic, name: d.name, fx: [`⚡+${d.gain}/شهر`], cost: on ? ['اضغط للإلغاء'] : [`💰${short(d.cost)}/شهر`], on, badge: on ? 'شغّال' : null, lock: on ? null : ((d.need && d.need()) || (S.money < d.cost ? 'الفلوس ما تكفي' : null)) });
+  }).join('');
   const acts = ACTIVITIES.filter(a => !['friends', 'overtime'].includes(a.id)).map(a => tile({ act: 'act', arg: a.id, ic: a.ic, name: a.name, fx: ACT_FX[a.id], cost: costOf(a.e, a.cost), lock: (a.need && a.need()) || lockFor(a.e, a.cost) })).join('');
-  return appShell('activities', `<section><div class="sec-h"><h2>وش تسوي هالشهر؟</h2><span class="muted small">⚡ باقي ${S.energy}</span></div><div class="tiles">${acts}</div></section>
+  return appShell('activities', `${card}
+    <section><div class="sec-h"><h2>اشحن طاقتك</h2><span class="muted small">كل واحدة مرة بالشهر</span></div><div class="tiles">${charge}</div></section>
+    <section><div class="sec-h"><h2>خدمات توفّر طاقتك</h2><span class="muted small">اشتراك شهري</span></div><div class="tiles">${svcs}</div></section>
+    <section><div class="sec-h"><h2>أنشطة</h2><span class="muted small">تستهلك طاقة وترجّع لك صحة وسعادة</span></div><div class="tiles">${acts}</div></section>
     <div class="hint">☕ طلعة الأصحاب في دردشة صديقك. <button class="chipbtn go" data-act="chat" data-arg="friend">💬 افتحها</button></div>`);
 }
 
