@@ -98,6 +98,8 @@ button { font: inherit; color: inherit; }
 .bubble .acts { display: flex; gap: 6px; flex-wrap: wrap; }
 .chipbtn { border: 0; background: var(--surface-2); border-radius: 999px; padding: 3px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
 .chipbtn.go { background: var(--accent); color: var(--accent-ink); }
+.chipbtn:disabled { opacity: .4; cursor: not-allowed; }
+.seg.four { grid-template-columns: repeat(2, 1fr); }
 
 /* tabs */
 .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
@@ -245,6 +247,13 @@ label.lb { font-weight: 700; display: grid; gap: 6px; }
       <input type="radio" name="gender" id="gm" value="m" checked><label for="gm"><span>👨</span>ذكر</label>
       <input type="radio" name="gender" id="gf" value="f"><label for="gf"><span>👩</span>أنثى</label>
     </div>
+    <div class="muted small" style="margin-bottom:-8px">مدينتك</div>
+    <div class="seg four" role="radiogroup" aria-label="المدينة">
+      <input type="radio" name="city" id="c-riyadh" value="riyadh"><label for="c-riyadh"><span>🏙️</span>الرياض</label>
+      <input type="radio" name="city" id="c-jeddah" value="jeddah" checked><label for="c-jeddah"><span>🌊</span>جدة</label>
+      <input type="radio" name="city" id="c-dammam" value="dammam"><label for="c-dammam"><span>🏭</span>الدمام</label>
+      <input type="radio" name="city" id="c-abha" value="abha"><label for="c-abha"><span>⛰️</span>أبها</label>
+    </div>
     <button class="next" type="submit" style="justify-content:center">ابدأ الحياة ←</button>
   </form>
 </div>
@@ -320,6 +329,18 @@ const CARS = [
   { id: 'new', ic: '🚙', name: 'سيارة جديدة', price: 95000, run: 450, happy: 5 },
   { id: 'lux', ic: '🏎️', name: 'سيارة فخمة', price: 280000, run: 900, happy: 9 },
 ];
+const CITIES = [
+  { id: 'riyadh', ic: '🏙️', name: 'الرياض', wage: 1.15, house: 1.15, live: 1.1, joy: 0, note: 'العاصمة: رواتب أعلى وإيجارات أغلى' },
+  { id: 'jeddah', ic: '🌊', name: 'جدة', wage: 1.05, house: 1.0, live: 1.0, joy: 2, note: 'البحر والكورنيش وأجواء حلوة' },
+  { id: 'dammam', ic: '🏭', name: 'الدمام', wage: 1.0, house: 0.85, live: 0.95, joy: 0, note: 'بيوت أرخص وشغل مستقر' },
+  { id: 'abha', ic: '⛰️', name: 'أبها', wage: 0.8, house: 0.6, live: 0.8, joy: 4, mild: true, note: 'جو لطيف وحياة هادية، بس الرواتب أقل' },
+];
+const BIZ = [
+  { id: 'shop', ic: '🛒', name: 'متجر إلكتروني', cost: 15000, mean: 1800, sd: 1800, energy: 25, exp: 0 },
+  { id: 'cafe', ic: '☕', name: 'مقهى', cost: 80000, mean: 4200, sd: 3000, energy: 35, exp: 12 },
+  { id: 'rest', ic: '🍽️', name: 'مطعم', cost: 250000, mean: 11000, sd: 8000, energy: 45, exp: 36 },
+  { id: 'cont', ic: '🏗️', name: 'شركة مقاولات', cost: 650000, mean: 28000, sd: 22000, energy: 50, exp: 60 },
+];
 const NAMES = {
   m: ['فيصل', 'عبدالله', 'ناصر', 'سلطان', 'خالد', 'يوسف', 'تركي', 'ماجد', 'بدر', 'سعود', 'نواف', 'عبدالعزيز'],
   f: ['نورة', 'سارة', 'ريم', 'لمى', 'هند', 'العنود', 'دانة', 'منيرة', 'جود', 'شهد', 'أسيل', 'رزان'],
@@ -354,6 +375,8 @@ const GOALS = [
   { id: 'owner', ic: '🔑', name: 'بيت ملك' }, { id: 'loanfree', ic: '🧾', name: 'سداد التمويل' },
   { id: 'villa', ic: '🏠', name: 'فيلا الأحلام' }, { id: 'reno', ic: '🛠️', name: '5 تطويرات' },
   { id: 'million', ic: '💰', name: 'المليون الأول' },
+  { id: 'biz', ic: '🏪', name: 'أول مشروع' }, { id: 'rental', ic: '💵', name: 'دخل من الإيجار' },
+  { id: 'city', ic: '🌆', name: 'غيّرت مدينتك' }, { id: 'heir', ic: '🌳', name: 'وريث العائلة' },
 ];
 
 /* ================= state ================= */
@@ -361,9 +384,9 @@ let S = null;
 const ui = { tab: 'life', adv: 0 };
 let inMonth = false;
 
-function newLife(name, gender) {
+function newLife(name, gender, cityId = 'jeddah') {
   return {
-    v: 2, name, gender, months: 0, money: 5000, happiness: 60, health: 88, energy: 100,
+    v: 3, city: cityId, homeCity: cityId, gen: 1, dynasty: [], rentals: [], biz: null, name, gender, months: 0, money: 5000, happiness: 60, health: 88, energy: 100,
     edu: 0, study: null, job: null, workMonths: 0, pension: 0, car: null,
     home: { id: 'parents', owned: false, value: 0, loan: null, upgrades: [], rentMod: 1 },
     furn: 0, partner: null, candidates: [], trying: false, pregnancy: 0, kids: [], lowRel: 0,
@@ -371,6 +394,13 @@ function newLife(name, gender) {
   };
 }
 const home = () => HOMES.find(h => h.id === S.home.id);
+const CT = () => CITIES.find(c => c.id === S.city) || CITIES[1];
+const priceOf = h => Math.round(h.price * CT().house / 1000) * 1000;
+const rentOf = h => Math.round(h.rent * CT().house / 50) * 50;
+const wageOf = j => Math.round(j.salary * CT().wage / 100) * 100;
+const pct = m => { const p = Math.round((m - 1) * 100); return p === 0 ? '0%' : (p > 0 ? '+' : '−') + Math.abs(p) + '%'; };
+const bizOf = () => S.biz ? BIZ.find(b => b.id === S.biz.id) : null;
+const rentalName = r => HOMES.find(x => x.id === r.id).name;
 const job = () => S.job ? JOBS.find(j => j.id === S.job.id) : null;
 const car = () => S.car ? CARS.find(c => c.id === S.car.id) : null;
 const ageY = () => 18 + Math.floor(S.months / 12);
@@ -397,10 +427,10 @@ function bills() {
   const h = home();
   if (!h.bills) return 0;
   const solar = S.home.upgrades.includes('solar') ? 0.6 : 1;
-  const summer = [5, 6, 7, 8].includes(monthIdx()) ? 1.35 : 1;
+  const summer = [5, 6, 7, 8].includes(monthIdx()) && !CT().mild ? 1.35 : 1;
   return Math.round(h.bills * solar * summer * (0.75 + 0.12 * famSize()));
 }
-const rent = () => home().type === 'rent' ? Math.round(home().rent * S.home.rentMod) : 0;
+const rent = () => home().type === 'rent' ? Math.round(rentOf(home()) * S.home.rentMod) : 0;
 const kidCost = k => k.m < 72 ? 700 : 1300;
 
 function incomes() {
@@ -408,19 +438,22 @@ function incomes() {
   if (S.job) l.push(['💼', 'الراتب', S.job.salary]);
   if (S.pension) l.push(['👴', 'التقاعد', S.pension]);
   if (married() && S.partner.job.salary > 0 && partnerAge() < 60) l.push(['💞', `راتب ${spouseWord()}`, S.partner.job.salary]);
+  if (S.rentals.length) { const t = S.rentals.reduce((a, r) => a + rentalIncome(r), 0); if (t) l.push(['🏘️', 'إيجار عقاراتك', t]); }
+  if (S.biz) l.push(['🏪', 'أرباح المشروع (متوقعة)', bizExpected(), 'biz']);
   return l;
 }
 function expenses() {
   const l = [], h = home();
   if (h.type === 'rent') l.push(['🏠', 'الإيجار', rent()]);
   if (S.home.loan) l.push(['🏦', 'قسط البيت', S.home.loan.monthly]);
-  let living = h.id === 'parents' ? 700 : 1500;
+  let living = Math.round((h.id === 'parents' ? 700 : 1500) * CT().live);
   if (married()) living += 1100 + (trait(S.partner).extra || 0);
   l.push(['🛒', 'الأكل والمعيشة', living]);
   if (bills()) l.push(['💡', 'الكهرباء والماء', bills()]);
   const c = car();
   if (c) l.push(['⛽', 'بنزين وتأمين', c.run]); else l.push(['🚕', 'مشاوير وتوصيل', h.id === 'parents' ? 300 : 550]);
   if (S.car && S.car.loan) l.push(['🚗', 'قسط السيارة', S.car.loan.monthly]);
+  S.rentals.forEach(r => { if (r.loan) l.push(['🏦', 'قسط عقار مؤجر', r.loan.monthly]); });
   const kc = kidsHome().reduce((s, k) => s + kidCost(k), 0);
   if (kc) l.push(['🧸', 'الأطفال', kc]);
   if (S.study) l.push(['🎓', 'رسوم الدراسة', EDU[S.study.level].fee]);
@@ -428,12 +461,13 @@ function expenses() {
   return l;
 }
 const sum = l => l.reduce((s, x) => s + x[2], 0);
-const netWorth = () => S.money + (S.home.owned ? S.home.value - (S.home.loan ? S.home.loan.balance : 0) : 0);
+const netWorth = () => S.money + (S.home.owned ? S.home.value - (S.home.loan ? S.home.loan.balance : 0) : 0) + S.rentals.reduce((a, r) => a + r.value - (r.loan ? r.loan.balance : 0), 0) + bizSale();
 const salaries = () => (S.job ? S.job.salary : 0) + (married() ? S.partner.job.salary : 0);
 function monthlyEnergy() {
   let e = 100;
   if (S.job) e -= job().energy;
   if (S.study) e -= EDU[S.study.level].energy;
+  if (S.biz) e -= bizOf().energy;
   if (S.health < 30) e -= 15;
   if (S.pregnancy && S.gender === 'f') e -= 15;
   return Math.max(10, e);
@@ -464,6 +498,9 @@ function checkGoals() {
   if (S.home.owned && home().tier >= 6) goal('villa');
   if (S.home.upgrades.length >= 5) goal('reno');
   if (S.money >= 1000000) goal('million');
+  if (S.biz) goal('biz');
+  if (S.rentals.length) goal('rental');
+  if (S.city !== S.homeCity) goal('city');
 }
 function clampAll() {
   S.happiness = clamp(S.happiness, 0, 100);
@@ -491,7 +528,7 @@ const EVENTS = [
   { w: 1.1, c: () => S.job && !['doctor', 'teacher'].includes(S.job.id), r() { const n = job().name; S.job = null; return [`انفصلت من وظيفة ${n} بسبب إعادة هيكلة`, 'bad', '📦']; } },
   { w: 3, c: () => S.home.owned, r() { S.money -= 6000; return ['تسرب ماء في الحمام، 6,000 ريال إصلاح', 'bad', '💧']; } },
   { w: 3, c: () => home().type === 'rent', r() { S.home.rentMod *= 1.06; return ['المالك رفع الإيجار 6%', 'bad', '📈']; } },
-  { w: 3, c: () => S.home.owned, r() { S.home.value *= 1.05; return ['أسعار العقار في حيّك ارتفعت 5%', 'good', '🏘️']; } },
+  { w: 3, c: () => S.home.owned || S.rentals.length, r() { if (S.home.owned) S.home.value *= 1.05; S.rentals.forEach(r => { r.value *= 1.05; }); return ['أسعار العقار في حيّك ارتفعت 5%', 'good', '🏘️']; } },
   { w: 2.5, c: () => married() && S.partner.job.salary > 0, r() { S.partner.job.salary = Math.round(S.partner.job.salary * 1.1); return [`${spouseWord()} ${S.gender === 'm' ? 'ترقّت' : 'ترقّى'} في الشغل والدخل زاد`, 'good', '📈']; } },
   { w: 3, c: () => married(), r() { S.partner.rel -= 10; return [`خلاف كبير بينك وبين ${spouseWord()}`, 'bad', '💢']; } },
   { w: 3, c: () => kidsHome().some(k => k.m >= 72), r() { S.happiness += 6; return ['واحد من عيالك جاب شهادة تفوق!', 'good', '🏅']; } },
@@ -557,7 +594,8 @@ function nextMonth() {
   if (!S.alive) return;
   inMonth = true;
   S.news = [];
-  S.money += sum(incomes()) - sum(expenses());
+  S.money += sum(incomes().filter(x => x[3] !== 'biz')) - sum(expenses());
+  if (S.biz) bizMonth();
   if (S.money < -40000) collectDebt();
 
   if (S.job) {
@@ -627,12 +665,22 @@ function nextMonth() {
       if (L.balance <= 1) { S.home.loan = null; note('آخر قسط! البيت صار ملكك بالكامل', 'good', '🎊'); goal('loanfree'); }
     }
   }
+  for (const r of S.rentals) {
+    r.value *= 1.0025;
+    if (r.loan) {
+      r.loan.balance -= Math.max(0, r.loan.monthly - r.loan.balance * r.loan.r);
+      if (r.loan.balance <= 1) { r.loan = null; note(`سددت تمويل ${rentalName(r)} المؤجر`, 'good', '🎊'); }
+    }
+    if (r.vacant > 0) { r.vacant--; if (r.vacant === 0) note(`لقيت مستأجر لـ${rentalName(r)}`, 'good', '🔑'); }
+    else if (Math.random() < 0.03) { r.vacant = ri(1, 3); note(`المستأجر طلع من ${rentalName(r)} والعقار فاضي`, 'bad', '📭'); }
+  }
   // happiness drifts toward a target built from your life
   const j = job(), c = car();
   let target = 35 + comfort() * 3.2;
   if (ageY() < 25) target += 8;
   if (j) target += j.sat * 2;
   if (c) target += c.happy;
+  target += CT().joy;
   if (married()) target += (S.partner.rel - 50) / 4 + (trait(S.partner).happy || 0);
   target += Math.min(kidsHome().length, 4) * 2.5;
   if (S.money < 0) target -= 12;
@@ -640,7 +688,7 @@ function nextMonth() {
   if (S.health < 40) target -= 8;
   S.happiness += (clamp(target, 5, 96) - S.happiness) * 0.2 + rnd(-1, 1);
   const a = ageY();
-  S.health += -0.1 - (a > 40 ? 0.15 : 0) - (a > 55 ? 0.3 : 0) - (a > 70 ? 0.4 : 0) - (S.happiness < 25 ? 0.4 : 0) + (comfort() >= 10 ? 0.1 : 0);
+  S.health += -0.1 - (a > 40 ? 0.15 : 0) - (a > 55 ? 0.3 : 0) - (a > 70 ? 0.4 : 0) - (S.happiness < 25 ? 0.4 : 0) + (comfort() >= 10 ? 0.1 : 0) + (CT().mild ? 0.06 : 0);
   if (S.money < -60000 && Math.random() < 0.15) { S.happiness -= 6; note('البنك يتصل عليك كل يوم بسبب الديون', 'bad', '📞'); }
 
   randomEvent();
@@ -659,10 +707,12 @@ function nextMonth() {
 }
 function collectDebt() {
   if (S.car) { const v = tradeIn(); S.money += v; note(`البنك باع سيارتك لسداد الديون (${moneyT(v)})`, 'bad', '🚫'); S.car = null; }
+  while (S.money < -40000 && S.rentals.length) { const r = S.rentals.shift(), v = rentalSale(r); S.money += v; note(`البنك باع ${rentalName(r)} المؤجر لسداد الديون`, 'bad', '🏚️'); }
+  if (S.money < -40000 && S.biz) { const v = bizSale(); S.money += v; note(`بعت مشروعك بـ ${moneyT(v)} لسداد الديون`, 'bad', '🚫'); S.biz = null; }
   if (S.money < -40000 && S.home.owned) {
     const p = saleProceeds(), h = HOMES.find(x => x.type === 'rent' && x.cap >= famSize()) || HOMES[3];
     S.money += p;
-    S.home = { id: famSize() === 1 ? 'parents' : h.id, owned: false, value: 0, loan: null, upgrades: [], rentMod: 1 };
+    S.home = { id: famSize() === 1 && S.city === S.homeCity ? 'parents' : h.id, owned: false, value: 0, loan: null, upgrades: [], rentMod: 1 };
     note(`البنك باع بيتك لسداد الديون، وانتقلت إلى ${home().name}`, 'bad', '🏚️');
   } else if (S.money < -40000 && home().type === 'rent') {
     const h = HOMES.find(x => x.type === 'rent' && x.cap >= famSize() && x.rent < rent());
@@ -745,22 +795,32 @@ function showMonth(before) {
 }
 function showEnd() {
   const got = GOALS.filter(g => S.flags[g.id]).length;
-  openSheet(`<div class="big-ic">🕯️</div><h2>${esc(S.name)} · ${ageY()} سنة</h2><p class="sub">${S.deathReason}</p>
+  const share = S.kids.length ? Math.min(Math.max(0, Math.floor(estateValue() / S.kids.length)), 250000) : 0;
+  const heirs = S.kids.length ? `<p class="sub small">🌳 عيالك يقدرون يكملون الحكاية. كل واحد يرث ${money(share)} ريال</p><div class="choice">${S.kids.map((k, i) => `<button class="btn primary" data-act="heir" data-arg="${i}">${k.g === 'm' ? '👦' : '👧'} كمّل بـ ${esc(k.name)}</button>`).join('')}</div>` : '';
+  openSheet(`<div class="big-ic">🕯️</div><h2>${esc(S.name)} · ${ageY()} سنة</h2><p class="sub">${S.gen > 1 ? `الجيل ${S.gen} · ` : ''}${S.deathReason}</p>
     <div class="facts" style="justify-content:center">
       <span class="fact">💰 الثروة <b>${money(netWorth())}</b></span><span class="fact">📈 أعلى ثروة <b>${money(S.peakWorth)}</b></span>
       <span class="fact">${home().ic} ${home().name}</span><span class="fact">👨‍👩‍👧 ${S.kids.length} أبناء</span>
       <span class="fact">${EDU[S.edu].ic} ${EDU[S.edu].name}</span><span class="fact">🏆 ${got}/${GOALS.length} إنجاز</span>
     </div>
-    <div class="row-btns"><button class="btn ghost" data-modal="cancel">شوف السجل</button><button class="btn primary" data-act="again">حياة جديدة</button></div>`);
+    ${heirs}
+    <div class="row-btns"><button class="btn ghost" data-modal="cancel">شوف السجل</button><button class="btn ${S.kids.length ? '' : 'primary'}" data-act="again">حياة جديدة من الصفر</button></div>`);
   ui.tab = 'log'; render();
 }
 
 /* ================= actions ================= */
 const tradeIn = () => S.car ? Math.round(car().price * 0.4 - (S.car.loan ? S.car.loan.monthly * S.car.loan.left : 0)) : 0;
 const saleProceeds = () => S.home.owned ? Math.round(S.home.value * 0.975 - (S.home.loan ? S.home.loan.balance : 0)) : 0;
+const wantsKeep = () => !!ui.keep && S.home.owned && S.rentals.length < 3;
 function moveTo(h, extra) {
-  if (S.home.owned) { const p = saleProceeds(); S.money += p; note(`بعت ${home().name} وصافي البيع ${moneyT(p)}`, 'info', '🤝'); }
-  S.home = { id: h.id, owned: h.type === 'buy', value: h.price || 0, loan: null, upgrades: [], rentMod: 1, ...extra };
+  if (S.home.owned) {
+    if (wantsKeep()) {
+      S.rentals.push({ id: S.home.id, value: S.home.value, loan: S.home.loan, upgrades: S.home.upgrades.slice(), vacant: 1 });
+      note(`قررت تأجّر ${home().name} بدل ما تبيعه`, 'life', '💵');
+    } else { const p = saleProceeds(); S.money += p; note(`بعت ${home().name} وصافي البيع ${moneyT(p)}`, 'info', '🤝'); }
+  }
+  ui.keep = false;
+  S.home = { id: h.id, owned: h.type === 'buy', value: h.type === 'buy' ? priceOf(h) : 0, loan: null, upgrades: [], rentMod: 1, ...extra };
   note(`انتقلت إلى ${h.name}!`, 'life', h.ic);
   S.happiness += 5;
   checkGoals();
@@ -768,10 +828,86 @@ function moveTo(h, extra) {
 function homeBlock(h) {
   if (h.id === S.home.id) return 'بيتك';
   if (h.id === 'parents' && famSize() > 1) return 'ما يناسب عائلتك';
+  if (h.id === 'parents' && S.city !== S.homeCity) return 'بيت أهلك في ' + CITIES.find(c => c.id === S.homeCity).name;
   if (h.cap < famSize()) return `يكفي ${h.cap} بس`;
   return null;
 }
-function loanFor(price) { const L = price * 0.8, r = 0.055 / 12, n = 240; return { balance: L, r, monthly: Math.round(L * r / (1 - Math.pow(1 + r, -n))) }; }
+function loanFor(price) { const L = price * 0.8, r = 0.055 / 12, n = 240; return { principal: L, balance: L, r, monthly: Math.round(L * r / (1 - Math.pow(1 + r, -n))) }; }
+
+/* ---- rentals ---- */
+function rentalIncome(r) { return r.vacant > 0 ? 0 : Math.round(r.value * 0.0055 * 0.9); }
+function rentalSale(r) { return Math.round(r.value * 0.975 - (r.loan ? r.loan.balance : 0)); }
+
+/* ---- business ---- */
+function bizExpected() { const b = bizOf(); return Math.round(b.mean * (1 + 0.25 * S.biz.lvl) * (S.biz.m < 6 ? 0.35 + 0.65 * S.biz.m / 6 : 1)); }
+function bizSale() { return S.biz ? Math.round(bizOf().cost * (0.5 + 0.15 * S.biz.lvl)) : 0; }
+function bizMonth() {
+  const b = bizOf();
+  const n = (Math.random() + Math.random() + Math.random() - 1.5) / 0.5;
+  const p = Math.round(bizExpected() + n * b.sd * (1 - 0.1 * S.biz.lvl));
+  S.money += p; S.biz.m++; S.biz.last = p;
+  if (p < 0) note(`${b.name} خسّر ${moneyT(-p)} هالشهر`, 'bad', '📉');
+  if (Math.random() < 0.015) { const c = Math.round(b.cost * 0.12); S.money -= c; note(`مخالفة وتصليحات في ${b.name}: ${moneyT(c)}`, 'bad', '🧾'); }
+}
+function renderBiz() {
+  const b = bizOf();
+  if (b) {
+    const lvl = S.biz.lvl, upCost = Math.round(b.cost * 0.45);
+    return `<section><h2>مشروعك</h2><div class="card hero"><div class="card-h"><span class="big">${b.ic}</span><div><b>${b.name}</b><span class="muted small">من ${S.biz.m} شهر · مستوى ${lvl + 1}/4</span></div><button class="btn danger" data-act="bizSell">بيع</button></div>
+      <div class="facts"><span class="fact">📈 متوقع <b>${money(bizExpected())}</b> / شهر</span><span class="fact">🧾 آخر شهر <b>${money(S.biz.last || 0)}</b></span><span class="fact">⚡ ياخذ ${b.energy}</span></div>
+      ${S.biz.m < 6 ? '<div class="small muted">🌱 المشروع في مرحلة التأسيس، والأرباح تزيد بعد 6 أشهر</div>' : ''}
+      <div class="tiles">${lvl < 3 ? tile({ act: 'bizUp', ic: '🛠️', name: 'طوّر المشروع', fx: ['📈 +25% ربح'], cost: costOf(10, upCost), lock: lockFor(10, upCost) }) : tile({ ic: '🏅', name: 'أعلى مستوى', owned: true, badge: 'تم' })}</div></div></section>`;
+  }
+  const list = BIZ.map(x => tile({ act: 'bizOpen', arg: x.id, ic: x.ic, name: x.name, fx: [`📈~${short(x.mean)}/شهر`], cost: costOf(10, x.cost), lock: S.workMonths < x.exp ? `يبي خبرة ${x.exp} شهر` : lockFor(10, x.cost) })).join('');
+  return `<section><div class="sec-h"><h2>افتح مشروعك</h2><span class="muted small">ربح أكبر بس فيه مخاطرة</span></div><div class="tiles">${list}</div></section>`;
+}
+
+/* ---- generations ---- */
+function estateValue() { return S.money + saleProceeds() + S.rentals.reduce((a, r) => a + rentalSale(r), 0) + bizSale(); }
+function nextGen(i) {
+  const old = S, k = old.kids[i];
+  const inherit = Math.min(Math.max(0, Math.floor(estateValue() / old.kids.length)), 250000);
+  const rec = { name: old.name, gen: old.gen, age: ageY(), worth: Math.round(netWorth()), kids: old.kids.length, goals: Object.keys(old.flags).length };
+  S = newLife(k.name, k.g, old.city);
+  S.gen = old.gen + 1; S.dynasty = old.dynasty.concat(rec);
+  S.money = 5000 + inherit; S.peakWorth = S.money; S.energy = monthlyEnergy();
+  note(`بدأت حياة ${S.name}، الجيل ${S.gen}، في بيت العائلة`, 'life', '🌱');
+  if (inherit) note(`ورثت ${moneyT(inherit)} من ${old.gender === 'm' ? 'أبوك' : 'أمك'}`, 'good', '📜');
+  goal('heir');
+  ui.tab = 'life'; closeSheet(); save(); render();
+  if (pendingConfetti) { confetti(); pendingConfetti = false; }
+  openSheet(`<div class="big-ic">🌳</div><h2>الجيل ${S.gen}: ${esc(S.name)}</h2><p class="sub">${esc(old.name)} ترك لك ${money(inherit)} ريال، وبيت العائلة في ${CT().name} ينتظرك. عمرك 18 وبيدك تكمّل الحكاية.</p><div class="row-btns"><button class="btn primary" data-modal="cancel">يلا نبدأ</button></div>`);
+}
+function migrate(x) {
+  if (!x) return x;
+  x.city = x.city || 'jeddah'; x.homeCity = x.homeCity || x.city; x.gen = x.gen || 1;
+  x.dynasty = x.dynasty || []; x.rentals = x.rentals || []; x.biz = x.biz || null;
+  return x;
+}
+
+/* ---- home sheet (sell or rent out the old house) ---- */
+function openHomeSheet(id) {
+  const h = HOMES.find(x => x.id === id);
+  const keep = wantsKeep();
+  const avail = S.money + (keep ? 0 : saleProceeds());
+  let opts = '';
+  if (h.type === 'free') opts = `<div class="opt"><div><b>ارجع لبيت أهلك</b><span>بدون إيجار</span></div><button class="btn primary" data-act="parents" data-close="1">رجوع</button></div>`;
+  if (h.type === 'rent') { const c = rentOf(h) + 1500; opts = `<div class="opt"><div><b>إيجار ${money(rentOf(h))} / شهر</b><span>تدفع الحين ${money(c)} (أول شهر + نقل)</span></div><button class="btn primary" data-act="rent" data-arg="${id}" data-close="1" ${avail < c ? 'disabled' : ''}>استئجار</button></div>`; }
+  if (h.type === 'buy') {
+    const p = priceOf(h), cash = Math.round(p * 1.03), L = loanFor(p), down = Math.round(p * 0.23);
+    const debts = L.monthly + (keep && S.home.loan ? S.home.loan.monthly : 0) + S.rentals.reduce((a, r) => a + (r.loan ? r.loan.monthly : 0), 0);
+    const inc = salaries() + S.rentals.reduce((a, r) => a + rentalIncome(r), 0);
+    const loanBlock = !S.job ? 'البنك يبي وظيفة' : debts > inc * 0.45 ? 'الأقساط أكبر من 45% من دخلك' : avail < down ? 'الدفعة الأولى ما تكفي' : '';
+    opts = `<div class="opt"><div><b>تمويل عقاري</b><span>دفعة ${money(down)} ثم ${money(L.monthly)} شهريًا لـ20 سنة</span>${loanBlock ? `<span style="color:var(--bad)">🔒 ${loanBlock}</span>` : ''}</div><button class="btn primary" data-act="buyLoan" data-arg="${id}" data-close="1" ${loanBlock ? 'disabled' : ''}>تمويل</button></div>
+      <div class="opt"><div><b>كاش</b><span>${money(cash)} شامل الرسوم</span></div><button class="btn" data-act="buyCash" data-arg="${id}" data-close="1" ${avail < cash ? 'disabled' : ''}>شراء</button></div>`;
+  }
+  const keepUI = (S.home.owned && h.id !== S.home.id) ? `<div class="opt" style="grid-template-columns:1fr"><div><b>وش تسوي ببيتك الحالي (${home().name})؟</b><span>${keep ? `يجيك إيجار تقريبي ${money(Math.round(S.home.value * 0.0055 * 0.9))} شهريًا` : `بينباع وصافيه ${money(saleProceeds())}`}</span></div>
+    <div class="row-btns"><button class="chipbtn ${keep ? '' : 'go'}" data-act="setKeep" data-arg="${id}:0">🏷️ أبيعه</button><button class="chipbtn ${keep ? 'go' : ''}" data-act="setKeep" data-arg="${id}:1" ${S.rentals.length >= 3 ? 'disabled' : ''}>💵 أأجّره</button></div></div>` : '';
+  openSheet(`<div class="big-ic">${h.ic}</div><h2>${h.name}</h2>
+    <div class="facts" style="justify-content:center"><span class="fact">👨‍👩‍👧 يكفي ${h.cap}</span><span class="fact">✨ راحة ${h.comfort}</span>${h.type === 'buy' ? '<span class="fact">🛠️ تقدر تطوّره</span>' : ''}${h.id === 'parents' ? '<span class="fact">🚫 ما ينفع للزواج</span>' : ''}</div>
+    ${keepUI}${opts}<div class="row-btns"><button class="btn ghost" data-modal="cancel">رجوع</button></div>`);
+}
+
 
 const A = {
   tab(t) { ui.tab = t; },
@@ -805,7 +941,7 @@ const A = {
     if (!spend(10, 0)) return;
     let p = 0.68 + 0.1 * (S.edu - j.edu) + Math.min(0.15, S.workMonths / 240) - (S.happiness < 30 ? 0.1 : 0);
     if (Math.random() < p) {
-      S.job = { id, m: 0, salary: j.salary };
+      S.job = { id, m: 0, salary: wageOf(j) };
       note(`انقبلت في وظيفة ${j.name}!`, 'good', j.ic);
       toast(`${j.ic} مبروك! انقبلت ${j.name}`); checkGoals();
     } else { note(`رفضوا طلبك في ${j.name}`, 'bad', '📭'); toast('📭 ما انقبلت هالمرة، جرّب الشهر الجاي'); }
@@ -817,27 +953,57 @@ const A = {
     note(`بديت دراسة ${EDU[lvl].name}`, 'info', EDU[lvl].ic);
   },
   stopStudy() { ask('🎓', 'توقف الدراسة؟', 'بيضيع تقدمك كله.', 'أوقف', () => { note('أوقفت الدراسة', 'info', '🎓'); S.study = null; }, true); },
-  homeSheet(id) {
-    const h = HOMES.find(x => x.id === id);
-    const avail = S.money + saleProceeds();
-    let opts = '';
-    if (h.type === 'free') opts = `<div class="opt"><div><b>ارجع لبيت أهلك</b><span>بدون إيجار</span></div><button class="btn primary" data-act="parents" data-close="1">رجوع</button></div>`;
-    if (h.type === 'rent') { const c = h.rent + 1500; opts = `<div class="opt"><div><b>إيجار ${money(h.rent)} / شهر</b><span>تدفع الحين ${money(c)} (أول شهر + نقل)</span></div><button class="btn primary" data-act="rent" data-arg="${id}" data-close="1" ${avail < c ? 'disabled' : ''}>استئجار</button></div>`; }
-    if (h.type === 'buy') {
-      const cash = Math.round(h.price * 1.03), L = loanFor(h.price), down = Math.round(h.price * 0.23);
-      const loanBlock = !S.job ? 'البنك يبي وظيفة' : L.monthly > salaries() * 0.45 ? 'القسط أكبر من 45% من الراتب' : avail < down ? 'الدفعة الأولى ما تكفي' : '';
-      opts = `<div class="opt"><div><b>تمويل عقاري</b><span>دفعة ${money(down)} ثم ${money(L.monthly)} شهريًا لـ20 سنة</span>${loanBlock ? `<span style="color:var(--bad)">🔒 ${loanBlock}</span>` : ''}</div><button class="btn primary" data-act="buyLoan" data-arg="${id}" data-close="1" ${loanBlock ? 'disabled' : ''}>تمويل</button></div>
-        <div class="opt"><div><b>كاش</b><span>${money(cash)} شامل الرسوم</span></div><button class="btn" data-act="buyCash" data-arg="${id}" data-close="1" ${avail < cash ? 'disabled' : ''}>شراء</button></div>`;
-    }
-    openSheet(`<div class="big-ic">${h.ic}</div><h2>${h.name}</h2>
-      <div class="facts" style="justify-content:center"><span class="fact">👨‍👩‍👧 يكفي ${h.cap}</span><span class="fact">✨ راحة ${h.comfort}</span>${h.type === 'buy' ? '<span class="fact">🛠️ تقدر تطوّره</span>' : ''}${h.id === 'parents' ? '<span class="fact">🚫 ما ينفع للزواج</span>' : ''}</div>
-      ${S.home.owned ? `<p class="sub small">بيتك الحالي بينباع تلقائيًا (${money(saleProceeds())} ريال صافي)</p>` : ''}
-      ${opts}<div class="row-btns"><button class="btn ghost" data-modal="cancel">رجوع</button></div>`);
-  },
-  rent(id) { const h = HOMES.find(x => x.id === id); S.money -= h.rent + 1500; moveTo(h); },
+  homeSheet(id) { ui.keep = false; openHomeSheet(id); },
+  setKeep(arg) { const [id, v] = arg.split(':'); ui.keep = v === '1'; openHomeSheet(id); },
+  rent(id) { const h = HOMES.find(x => x.id === id); S.money -= rentOf(h) + 1500; moveTo(h); },
   parents() { moveTo(HOMES[0]); },
-  buyCash(id) { const h = HOMES.find(x => x.id === id); S.money -= Math.round(h.price * 1.03); moveTo(h); },
-  buyLoan(id) { const h = HOMES.find(x => x.id === id); S.money -= Math.round(h.price * 0.23); moveTo(h, { loan: loanFor(h.price) }); },
+  buyCash(id) { const h = HOMES.find(x => x.id === id); S.money -= Math.round(priceOf(h) * 1.03); moveTo(h); },
+  buyLoan(id) { const h = HOMES.find(x => x.id === id); S.money -= Math.round(priceOf(h) * 0.23); moveTo(h, { loan: loanFor(priceOf(h)) }); },
+  sellRental(i) {
+    const r = S.rentals[+i], v = rentalSale(r);
+    ask('🏷️', `بيع ${rentalName(r)}؟`, `صافي البيع ${moneyT(v)}${r.loan ? ' بعد سداد التمويل' : ''}.`, 'بيع', () => { S.money += v; S.rentals.splice(+i, 1); note(`بعت ${rentalName(r)} المؤجر (${moneyT(v)})`, 'info', '🤝'); }, true);
+  },
+  bizOpen(id) {
+    const b = BIZ.find(x => x.id === id);
+    ask(b.ic, `فتح ${b.name}؟`, `التأسيس ${moneyT(b.cost)}. بعد 6 أشهر الربح المتوقع حوالي ${moneyT(b.mean)} شهريًا، بس يتفاوت وممكن تخسر في بعض الشهور. ياخذ ${b.energy} طاقة كل شهر.`, 'افتح', () => {
+      S.money -= b.cost; S.energy = Math.max(0, S.energy - 10); S.biz = { id, m: 0, lvl: 0, last: 0 };
+      note(`افتتحت ${b.name}!`, 'life', b.ic); checkGoals();
+    });
+  },
+  bizUp() { const b = bizOf(), c = Math.round(b.cost * 0.45); if (!spend(10, c)) return; S.biz.lvl++; note(`طوّرت ${b.name} للمستوى ${S.biz.lvl + 1}`, 'life', '🛠️'); },
+  bizSell() { const b = bizOf(), v = bizSale(); ask(b.ic, `بيع ${b.name}؟`, `تبيعه بـ ${moneyT(v)}.`, 'بيع', () => { S.money += v; S.biz = null; note(`بعت ${b.name} (${moneyT(v)})`, 'info', '🤝'); }, true); },
+  citySheet(id) {
+    const c = CITIES.find(x => x.id === id), cur = CT();
+    const block = S.biz ? 'بيع مشروعك أول، لأنه مرتبط بمدينتك' : S.money + saleProceeds() < 6000 ? 'تحتاج 6,000 ريال للنقل' : S.energy < 30 ? 'طاقتك ما تكفي (30)' : '';
+    const lines = [
+      `💼 الرواتب ${pct(c.wage / cur.wage)}${S.job ? ' (راتبك يتعدل)' : ''}`,
+      `🏠 الإيجار والعقار ${pct(c.house / cur.house)}`,
+      `🛒 المعيشة ${pct(c.live / cur.live)}`,
+      c.joy !== cur.joy ? `😊 جو المدينة ${c.joy > cur.joy ? 'أفضل' : 'أقل'}` : null,
+      c.mild ? '❄️ صيفها معتدل وفواتير الكهرباء أقل' : null,
+      S.home.owned ? `🏷️ بيتك الحالي بينباع (${moneyT(saleProceeds())} صافي)` : null,
+      S.home.id === 'parents' ? '🚪 بتترك بيت أهلك وتسكن بالإيجار' : null,
+      id === S.homeCity ? '👨‍👩‍👧 هذي بلدك وبيت أهلك فيها' : null,
+    ].filter(Boolean);
+    openSheet(`<div class="big-ic">${c.ic}</div><h2>${c.name}</h2><p class="sub">${c.note}</p>
+      <div class="facts" style="justify-content:center">${lines.map(l => `<span class="fact">${l}</span>`).join('')}</div>
+      <p class="sub small">النقل يكلف 6,000 ريال و30 طاقة، وبتتضايق شوي من فراق الأصحاب.</p>
+      ${block ? `<p class="sub" style="color:var(--bad)">🔒 ${block}</p>` : ''}
+      <div class="row-btns"><button class="btn ghost" data-modal="cancel">رجوع</button><button class="btn primary" data-act="moveCity" data-arg="${id}" data-close="1" ${block ? 'disabled' : ''}>انتقل</button></div>`);
+  },
+  moveCity(id) {
+    const c = CITIES.find(x => x.id === id), ratio = c.wage / CT().wage;
+    if (S.home.owned) { const p = saleProceeds(); S.money += p; note(`بعت ${home().name} قبل السفر (${moneyT(p)})`, 'info', '🤝'); }
+    S.money -= 6000;
+    let h = home();
+    if (h.type !== 'rent') h = HOMES.find(x => x.type === 'rent' && x.cap >= famSize()) || HOMES[3];
+    S.home = { id: h.id, owned: false, value: 0, loan: null, upgrades: [], rentMod: 1 };
+    if (S.job) S.job.salary = Math.round(S.job.salary * ratio / 100) * 100;
+    if (married() && S.partner.job.salary) S.partner.job.salary = Math.round(S.partner.job.salary * ratio / 100) * 100;
+    S.city = id; S.happiness -= 4; S.energy = Math.max(0, S.energy - 30);
+    note(`انتقلت إلى ${c.name}، وسكنت في ${h.name}`, 'life', c.ic); checkGoals();
+  },
+  heir(i) { nextGen(+i); },
   payLoan() {
     const b = Math.round(S.home.loan.balance);
     ask('🏦', 'سداد مبكر', `تدفع ${moneyT(b)} وترتاح من القسط.`, 'سدّد', () => { S.money -= b; S.home.loan = null; note('سددت التمويل كامل', 'good', '🎊'); goal('loanfree'); });
@@ -917,7 +1083,11 @@ function adviceList() {
   add(!S.partner && S.candidates.length > 0, 'فيه ترشيحات تنتظر ردك في تبويب العائلة.', 'family');
   add(engaged(), 'لا تطوّل الخطوبة. جهّز التكاليف وحدد الموعد.', 'family');
   add(married() && !S.kids.length && !S.trying && !S.pregnancy && capacity() > famSize(), 'البيت يبي له ضحكة أطفال.', 'family');
-  add(!S.home.owned && S.job && S.money >= 560000 * 0.23, 'الإيجار فلوس رايحة. تقدر تشتري شقة تمليك.', 'home');
+  add(!S.home.owned && S.job && S.money >= priceOf(HOMES[4]) * 0.23, 'الإيجار فلوس رايحة. تقدر تشتري شقة تمليك.', 'home');
+  add(S.home.owned && !S.rentals.length && S.money >= 120000 && h.tier < 6, 'لو انتقلت لبيت أكبر لا تبيع القديم. أجّره وخليه يجيب لك دخل كل شهر.', 'home');
+  add(!S.biz && S.job && S.workMonths >= 6 && S.money >= 20000, 'الراتب وحده ما يكفي دايم. افتح لك مشروع صغير بجانب الوظيفة.', 'work');
+  add(!S.flags.city && age >= 22 && S.money >= 15000, 'المدن تختلف في الرواتب والإيجارات. أبها أرخص وأهدأ، والرياض رواتبها أعلى.', 'home');
+  add(S.kids.length > 0 && age >= 50, 'اللي تبنيه اليوم يكمّلون عليه عيالك بعدك.', 'family');
   add(S.home.owned && S.home.upgrades.length < 5, 'طوّر بيتك. كل تجديد يرفع قيمته.', 'home');
   add(h.id !== 'parents' && S.furn < 2, 'البيت يبي له أثاث أحسن.', 'home');
   if (!L.length) L.push([pick(['القناعة كنز ما يفنى.', 'اللي ما يدبّر راتبه، راتبه يدبّره.', 'خلّ لك قرشك الأبيض ليومك الأسود.', 'الحمد لله، أمورك طيبة. استمتع بحياتك.']), null]);
@@ -996,12 +1166,18 @@ function sceneSVG() {
   const night = getComputedStyle(document.documentElement).getPropertyValue('--sky1').trim().toLowerCase() === '#081a35';
   const stars = night ? Array.from({ length: 14 }, (_, i) => `<circle cx="${(i * 97) % 800}" cy="${10 + (i * 37) % 60}" r="1.2" fill="#fff" opacity=".7"/>`).join('') : '';
   const sunR = [5, 6, 7, 8].includes(monthIdx()) && !night ? 26 : 18;
+  const cid = S.city;
+  const deco = cid === 'riyadh' ? `<g class="f-far" opacity=".9"><rect x="40" y="96" width="22" height="60"/><rect x="66" y="78" width="18" height="78"/><rect x="88" y="110" width="26" height="46"/><path d="M130 156 V70 l8 -22 l8 22 V156 z"/><rect x="152" y="100" width="20" height="56"/></g>`
+    : cid === 'jeddah' ? `<rect x="0" y="150" width="800" height="14" class="f-pool" opacity=".75"/><path d="M90 150 l18 0 l-9 -14 z" class="f-wall"/>`
+    : cid === 'dammam' ? `<g class="f-far"><rect x="60" y="112" width="6" height="44"/><rect x="90" y="124" width="6" height="32"/><path d="M60 112 h30 l-8 -6 h-14 z"/></g>`
+    : `<path d="M0 150 Q80 62 190 120 T400 104 T620 90 T800 128 V200 H0 Z" class="f-leaf" opacity=".5"/>`;
   return `<svg viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice" aria-label="${h.name}" role="img">
     <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s-sky1"/><stop offset="1" class="s-sky2"/></linearGradient></defs>
     <rect width="800" height="200" fill="url(#sky)"/>${stars}
     <circle cx="560" cy="44" r="${sunR}" class="f-sun"/>
     <g class="clouds"><ellipse cx="250" cy="40" rx="34" ry="10" class="f-cloud"/><ellipse cx="270" cy="33" rx="20" ry="9" class="f-cloud"/><ellipse cx="480" cy="62" rx="26" ry="7" class="f-cloud"/></g>
     <path d="M0 150 Q120 118 240 146 T480 140 T800 146 V200 H0 Z" class="f-far"/>
+    ${deco}
     <rect x="0" y="${G}" width="800" height="${200 - G}" class="f-sand"/>
     <rect x="0" y="${G}" width="800" height="3" class="f-sand2"/>
     ${b}${fg}${fam}
@@ -1029,7 +1205,7 @@ function renderHud() {
   const role = j ? j.ic + ' ' + j.name : S.study ? '🎓 طالب' : S.pension ? '👴 متقاعد' : '🔎 بدون شغل';
   $('#hud').innerHTML = `
     <div class="avatar">${S.gender === 'm' ? '👨' : '👩'}</div>
-    <div class="who"><b>${esc(S.name)}</b><span>${ageY()} سنة · ${role}</span></div>
+    <div class="who"><b>${esc(S.name)}</b><span>${S.gen > 1 ? `الجيل ${S.gen} · ` : ''}${ageY()} سنة · ${role}</span></div>
     <div class="coins ${S.money < 0 ? 'neg' : ''}" id="coins"><i>💰</i>${money(S.money)}</div>
     <div class="stats">
       <div class="stat" title="السعادة"><span class="ic">😊</span>${bar('joy', S.happiness)}</div>
@@ -1037,14 +1213,14 @@ function renderHud() {
       <div class="stat" title="الطاقة"><span class="ic">⚡</span>${bar('energy', S.energy)}</div>
     </div>`;
   const [sic, sname] = season();
-  $('#scene').innerHTML = sceneSVG() + `<span class="tag">${home().ic} ${home().name}</span><span class="season">${sic} ${MONTHS[monthIdx()]} · ${sname}</span>`;
+  $('#scene').innerHTML = sceneSVG() + `<span class="tag">${home().ic} ${home().name} · ${CT().name}</span><span class="season">${sic} ${MONTHS[monthIdx()]} · ${sname}</span>`;
   const L = adviceList(), [text, tab] = L[ui.adv % L.length], [fic, fname] = advisor();
   $('#majlis').innerHTML = `<div class="face">${fic}</div><div class="bubble"><span class="who-says">${fname} يقول في المجلس:</span><p>${text}</p>
     <div class="acts">${tab && tab !== ui.tab ? `<button class="chipbtn go" data-act="tab" data-arg="${tab}">روح لها ←</button>` : ''}<button class="chipbtn" data-act="advice">اسأل المجلس 💬</button></div></div>`;
   $('#tabs').innerHTML = TABS.map(([id, ic, n]) => `<button class="tab" role="tab" aria-selected="${ui.tab === id}" data-act="tab" data-arg="${id}"><span class="ti">${ic}</span>${n}</button>`).join('');
   const net = sum(incomes()) - sum(expenses());
   $('#net').innerHTML = `<span>كل شهر</span><b class="${net >= 0 ? 'plus' : 'minus'}">${net >= 0 ? '+' : ''}${money(net)}</b>`;
-  $('#nextBtn').disabled = !S.alive;
+  $('#nextBtn').innerHTML = S.alive ? '<span class="cal">📅</span>الشهر التالي' : '<span class="cal">🕯️</span>النهاية';
 }
 
 const ACT_FX = { rest: ['😊+4', '❤️+1'], gym: ['❤️+4', '😊+1'], friends: ['😊+7'], checkup: ['❤️+6'], course: ['📈 +3 خبرة'], overtime: ['💰+18%', '−😊3'], travel: ['😊+14', '💞+10'] };
@@ -1052,12 +1228,14 @@ function renderLife() {
   const acts = ACTIVITIES.map(a => tile({ act: 'act', arg: a.id, ic: a.ic, name: a.name, fx: ACT_FX[a.id], cost: costOf(a.e, a.cost), lock: (a.need && a.need()) || lockFor(a.e, a.cost) })).join('');
   const inc = incomes(), exp = expenses(), net = sum(inc) - sum(exp);
   const got = GOALS.filter(g => S.flags[g.id]).length;
+  const dyn = S.dynasty.length ? `<section><h2>سلسلة العائلة</h2><div class="log">${S.dynasty.map(d => `<div class="log-item"><span class="li">🌳</span><div><div>الجيل ${d.gen}: ${esc(d.name)}</div><div class="when">عاش ${d.age} سنة · ثروة ${short(d.worth)} · ${d.kids} أبناء · ${d.goals} إنجاز</div></div></div>`).join('')}</div></section>` : '';
   return `<section><div class="sec-h"><h2>وش تسوي هالشهر؟</h2><span class="muted small">⚡ باقي ${S.energy}</span></div><div class="tiles">${acts}</div></section>
   <section><div class="sec-h"><h2>إنجازاتك</h2><span class="muted small">🏆 ${got}/${GOALS.length}</span></div>
     <div class="goals">${GOALS.map(g => `<span class="goal ${S.flags[g.id] ? 'got' : ''}">${S.flags[g.id] ? g.ic : '🔒'} ${g.name}</span>`).join('')}</div></section>
   <details class="budget"><summary><span>📒 وين تروح فلوسك؟</span><span class="${net >= 0 ? 'plus' : 'minus'}">${net >= 0 ? '+' : ''}${money(net)}</span></summary>
     <table>${inc.map(([i, l, v]) => `<tr><td>${i} ${l}</td><td class="plus">+${money(v)}</td></tr>`).join('')}${exp.map(([i, l, v]) => `<tr><td>${i} ${l}</td><td class="minus">-${money(v)}</td></tr>`).join('')}</table>
     <p class="muted small" style="margin:8px 0 0">💎 ثروتك مع البيت: ${money(netWorth())} ريال</p></details>
+  ${dyn}
   <div><button class="btn ghost" data-act="restart">🔄 حياة جديدة</button></div>`;
 }
 
@@ -1078,20 +1256,23 @@ function renderWork() {
   const list = JOBS.map(x => {
     const isCur = S.job && S.job.id === x.id;
     const lock = S.edu < x.edu ? `يبي ${EDU[x.edu].name}` : S.workMonths < x.exp ? `يبي خبرة ${x.exp} شهر` : ageY() >= 60 ? 'سن التقاعد' : S.energy < 10 ? 'طاقتك خلصت' : null;
-    return tile({ act: 'apply', arg: x.id, ic: x.ic, name: x.name, fx: [`💰${short(x.salary)}`, x.sat > 0 ? '😊 مريحة' : x.sat < -1 ? '−😓 متعبة' : null].filter(Boolean), cost: ['تقديم ⚡10'], lock, owned: isCur, badge: isCur ? 'وظيفتك' : null });
+    return tile({ act: 'apply', arg: x.id, ic: x.ic, name: x.name, fx: [`💰${short(wageOf(x))}`, x.sat > 0 ? '😊 مريحة' : x.sat < -1 ? '−😓 متعبة' : null].filter(Boolean), cost: ['تقديم ⚡10'], lock, owned: isCur, badge: isCur ? 'وظيفتك' : null });
   }).join('');
-  return `<section><h2>شغلك</h2>${cur}</section>
+  return `<section><h2>شغلك</h2>${cur}</section>${renderBiz()}
     <section><div class="sec-h"><h2>الدراسة</h2><span class="muted small">${EDU[S.edu].ic} ${EDU[S.edu].name} · خبرة ${S.workMonths} شهر</span></div>${edu || '<div class="empty">📜 وصلت لأعلى شهادة</div>'}</section>
     <section><h2>الوظائف</h2><div class="tiles">${list}</div></section>`;
 }
 
 function renderHome() {
   const h = home(), Lo = S.home.loan;
-  const cur = `<div class="card hero"><div class="card-h"><span class="big">${h.ic}</span><div><b>${h.name}</b><span class="muted small">${h.type === 'buy' ? '🔑 ملكك' : h.type === 'rent' ? '📄 إيجار' : '👨‍👩‍👦 مع الأهل'}</span></div><span></span></div>
+  const cur = `<div class="card hero"><div class="card-h"><span class="big">${h.ic}</span><div><b>${h.name}</b><span class="muted small">${h.type === 'buy' ? '🔑 ملكك' : h.type === 'rent' ? '📄 إيجار' : '👨‍👩‍👦 مع الأهل'} · ${CT().ic} ${CT().name}</span></div><span></span></div>
     <div class="facts"><span class="fact">✨ راحة <b>${comfort()}</b></span><span class="fact">👨‍👩‍👧 ${famSize()}/${capacity()}</span>
     ${h.type === 'rent' ? `<span class="fact">📄 ${money(rent())}/شهر</span>` : ''}${S.home.owned ? `<span class="fact">🏷️ قيمته ${money(S.home.value)}</span>` : ''}</div>
-    ${Lo ? `<div class="small muted">🏦 باقي من التمويل ${money(Lo.balance)} · القسط ${money(Lo.monthly)}</div>${bar('prog', (1 - Lo.balance / (home().price * 0.8)) * 100)}
+    ${Lo ? `<div class="small muted">🏦 باقي من التمويل ${money(Lo.balance)} · القسط ${money(Lo.monthly)}</div>${bar('prog', (1 - Lo.balance / (Lo.principal || Lo.balance)) * 100)}
       <div><button class="btn" data-act="payLoan" ${S.money < Lo.balance ? 'disabled' : ''}>سداد مبكر</button></div>` : ''}</div>`;
+  const rentals = S.rentals.length ? `<section><div class="sec-h"><h2>عقاراتك للإيجار</h2><span class="muted small">💵 دخلها ${money(S.rentals.reduce((a, r) => a + rentalIncome(r), 0))} / شهر</span></div>
+    ${S.rentals.map((r, i) => { const rh = HOMES.find(x => x.id === r.id); return `<div class="card"><div class="card-h"><span class="big">${rh.ic}</span><div><b>${rh.name}</b><span class="muted small">${r.vacant > 0 ? '📭 فاضي، ندوّر مستأجر' : '🔑 مؤجّر'}</span></div><button class="btn danger" data-act="sellRental" data-arg="${i}">بيع</button></div>
+      <div class="facts"><span class="fact">🏷️ ${money(r.value)}</span><span class="fact">💵 ${money(Math.round(r.value * 0.0055 * 0.9))} / شهر</span>${r.loan ? `<span class="fact">🏦 باقي ${money(r.loan.balance)}</span>` : ''}</div></div>`; }).join('')}</section>` : '';
   let up = '';
   if (h.id !== 'parents') {
     const nx = FURN[S.furn + 1];
@@ -1104,16 +1285,21 @@ function renderHome() {
   }).join('');
   const market = HOMES.map(x => {
     const block = homeBlock(x);
-    const price = x.type === 'rent' ? `📄 ${short(x.rent)}/شهر` : x.type === 'buy' ? `🏷️ ${short(x.price)}` : '🆓 مجانًا';
+    const price = x.type === 'rent' ? `📄 ${short(rentOf(x))}/شهر` : x.type === 'buy' ? `🏷️ ${short(priceOf(x))}` : '🆓 مجانًا';
     return tile({ act: 'homeSheet', arg: x.id, ic: x.ic, name: x.name, fx: [`👨‍👩‍👧 ${x.cap}`, `✨${x.comfort}`], cost: [price], lock: block === 'بيتك' ? null : block, owned: block === 'بيتك', badge: block === 'بيتك' ? 'بيتك' : null });
   }).join('');
   const cars = CARS.map(c => {
     const own = S.car && S.car.id === c.id;
     return tile({ act: 'carSheet', arg: c.id, ic: c.ic, name: c.name, fx: [`😊+${c.happy}`], cost: [`🏷️ ${short(c.price)}`], owned: own, badge: own ? (S.car.loan ? `باقي ${S.car.loan.left} قسط` : 'سيارتك') : null });
   }).join('');
-  return `<section><h2>بيتك</h2>${cur}</section>
+  const cities = CITIES.map(c => {
+    const here = c.id === S.city;
+    return tile({ act: 'citySheet', arg: c.id, ic: c.ic, name: c.name, fx: [`💼${pct(c.wage)}`, `🏠${pct(c.house)}`, c.joy ? `😊+${c.joy}` : null].filter(Boolean), owned: here, badge: here ? 'مدينتك' : c.id === S.homeCity ? 'بلدك' : null });
+  }).join('');
+  return `<section><h2>بيتك</h2>${cur}</section>${rentals}
     <section><div class="sec-h"><h2>طوّر بيتك</h2><span class="muted small">كل تجديد يرفع قيمة البيت</span></div><div class="tiles">${up}</div></section>
     <section><h2>الكراج</h2><div class="tiles">${cars}</div></section>
+    <section><div class="sec-h"><h2>المدينة</h2><span class="muted small">الرواتب والأسعار تختلف</span></div><div class="tiles">${cities}</div></section>
     <section><div class="sec-h"><h2>سوق العقار</h2><span class="muted small">اضغط على البيت لتشوف الخيارات</span></div><div class="tiles">${market}</div></section>`;
 }
 
@@ -1175,7 +1361,7 @@ function showStart() { $('#start').hidden = false; $('#app').hidden = true; setT
 $('#startForm').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('#pname').value.trim() || 'بدون اسم';
-  S = newLife(name, document.querySelector('input[name="gender"]:checked').value);
+  S = newLife(name, document.querySelector('input[name="gender"]:checked').value, document.querySelector('input[name="city"]:checked').value);
   S.energy = monthlyEnergy();
   note(`بدأت حياة ${name} بعمر 18 في بيت الأهل`, 'life', '🌱');
   ui.tab = 'life';
@@ -1196,7 +1382,7 @@ document.addEventListener('click', e => {
   const name = b.dataset.act, fn = A[name];
   if (!fn || (!S && name !== 'again')) return;
   if (b.dataset.close) closeSheet();
-  if (name === 'next') return fn();
+  if (name === 'next' || name === 'heir') return fn(b.dataset.arg);
   const before = snap();
   const rect = b.getBoundingClientRect();
   fn(b.dataset.arg);
@@ -1216,7 +1402,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => re
 new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 function start(data) {
-  S = (data && data.S) || load();
+  S = migrate((data && data.S) || load());
   if (data && data.tab) ui.tab = data.tab;
   if (!S) return showStart();
   $('#app').hidden = false; $('#start').hidden = true;
