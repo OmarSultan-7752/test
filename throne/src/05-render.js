@@ -3,6 +3,8 @@ const cam = { x: W / 2, y: H / 2, s: 13, tilt: false };
 const view = { w: 360, h: 600, dpr: 1 };
 let cv = null, ctx = null, terr = null;
 const MARK = []; // markers injected by the UI: {x, y, ic}
+let MTARGET = null; // current mission target {x, y}
+let onUserPan = null; // called when the player drags the map by hand
 let sel = null;   // current selection: {k:'army'|'settle'|'tile', id|x,y}
 
 function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
@@ -189,6 +191,28 @@ function draw(now) {
   }
   items.sort((p, q) => p.d - q.d);
   for (const it of items) it.f();
+  // the mission target: pulsing ring + bouncing arrow, or an arrow on the screen edge when it is off-screen
+  if (MTARGET) {
+    const [tx, ty] = proj(MTARGET.x + 0.5, MTARGET.y + 0.5), pulse = (now % 1100) / 1100;
+    const mx = 34, mt = 96, mb = 150;
+    const inside = tx > mx && tx < view.w - mx && ty > mt && ty < view.h - mb;
+    if (inside) {
+      const r = clamp(cam.s * 0.9, 16, 34) * (1 + pulse * 0.6);
+      ctx.strokeStyle = `rgba(255,224,138,${1 - pulse})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(tx, ty, r, 0, 7); ctx.stroke();
+      ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tx, ty, clamp(cam.s * 0.9, 16, 34) * 0.85, 0, 7); ctx.stroke();
+      const bob = Math.sin(now / 200) * 6, ay = ty - clamp(cam.s * 2.6, 50, 92) + bob;
+      ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText('⬇️', tx, ay); ctx.fillText('⬇️', tx, ay);
+    } else {
+      const cx = view.w / 2, cy = (mt + view.h - mb) / 2, dx = tx - cx, dy = ty - cy, ang = Math.atan2(dy, dx);
+      const kx = (view.w / 2 - mx) / Math.max(1, Math.abs(dx)), ky = ((view.h - mb - mt) / 2) / Math.max(1, Math.abs(dy)), kk = Math.min(kx, ky, 1e9);
+      const ex = cx + dx * kk, ey = cy + dy * kk, dd = Math.round(Math.hypot(MTARGET.x - cam.x, MTARGET.y - cam.y));
+      ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang);
+      ctx.fillStyle = '#ffe08a'; ctx.strokeStyle = '#3a2a00'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -15); ctx.lineTo(-4, 0); ctx.lineTo(-10, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.font = '700 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.75)';
+      ctx.strokeText(dd + ' خطوة', ex - Math.cos(ang) * 30, ey - Math.sin(ang) * 30 + 5); ctx.fillStyle = '#fff'; ctx.fillText(dd + ' خطوة', ex - Math.cos(ang) * 30, ey - Math.sin(ang) * 30 + 5);
+    }
+  }
   // contract markers
   for (const m of MARK) {
     const [sx, sy] = proj(m.x + 0.5, m.y + 0.5), bob = Math.sin(now / 280) * 3;
@@ -229,7 +253,7 @@ function setupInput(onTap) {
     const nx = e.offsetX, ny = e.offsetY;
     if (ptr.size === 1) {
       moved += Math.hypot(nx - p.x, ny - p.y);
-      if (moved > 6) { const [ax, ay] = unproj(p.x, p.y), [bx, by] = unproj(nx, ny); cam.x += ax - bx; cam.y += ay - by; clampCam(); }
+      if (moved > 6) { const [ax, ay] = unproj(p.x, p.y), [bx, by] = unproj(nx, ny); cam.x += ax - bx; cam.y += ay - by; clampCam(); if (onUserPan) onUserPan(); }
     } else if (ptr.size === 2) {
       p.x = nx; p.y = ny;
       const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y);

@@ -48,6 +48,21 @@ h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
 .speed { display: flex; gap: 4px; }
 .speed button { width: 36px; height: 36px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface-2); cursor: pointer; font-size: .95rem; }
 .speed button.on { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); }
+.speed button.txt { width: auto; padding: 0 12px; font-weight: 700; font-size: .85rem; }
+#mission { position: absolute; top: 10px; right: max(10px, env(safe-area-inset-right, 0px)); left: 64px; background: var(--surface); border: 2px solid var(--brass); border-radius: 16px; padding: 8px 10px; box-shadow: 0 6px 18px rgba(0,0,0,.35); cursor: pointer; display: grid; gap: 3px; }
+.m-h { display: flex; align-items: center; gap: 8px; }
+.m-h .mi { font-size: 1.5rem; line-height: 1; }
+.m-h b { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; flex: 1; line-height: 1.2; min-width: 0; }
+.m-d { font-size: .84rem; color: var(--muted); }
+.m-go { border: 0; background: var(--brass); color: var(--brass-ink); border-radius: 10px; padding: 3px 10px; font-weight: 700; font-size: .8rem; cursor: pointer; white-space: nowrap; }
+#nav button.hl { background: color-mix(in srgb, var(--brass) 32%, transparent); animation: navpulse 1.1s ease-in-out infinite; color: var(--ink); }
+#nav button.fresh { background: color-mix(in srgb, var(--good) 30%, transparent); animation: navpulse 1.1s ease-in-out infinite; }
+@keyframes navpulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brass) 55%, transparent); } }
+.bsides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bside { display: grid; gap: 3px; min-width: 0; }
+.orders { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ord { display: grid; text-align: right; gap: 1px; white-space: normal; padding: 8px 10px; }
+.ord small { font-weight: 500; color: var(--muted); font-size: .72rem; }
 .row2 { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: .92rem; }
 .res { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
 .res small { font-weight: 500; font-size: .75rem; }
@@ -73,8 +88,8 @@ h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
 .hint { font-size: .82rem; color: var(--muted); }
 
 /* nav */
-#nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; background: var(--surface); border-top: 2px solid var(--line); padding-block: 6px; }
-#nav button { border: 0; background: transparent; display: grid; justify-items: center; gap: 0; padding: 4px 0; cursor: pointer; font-size: .74rem; font-weight: 700; color: var(--muted); border-radius: 12px; position: relative; }
+#nav { display: flex; gap: 4px; background: var(--surface); border-top: 2px solid var(--line); padding-block: 6px; }
+#nav button { flex: 1; min-width: 0; border: 0; background: transparent; display: grid; justify-items: center; gap: 0; padding: 4px 0; cursor: pointer; font-size: .74rem; font-weight: 700; color: var(--muted); border-radius: 12px; position: relative; }
 #nav button .ni { font-size: 1.4rem; line-height: 1.3; }
 #nav button.on { color: var(--ink); background: color-mix(in srgb, var(--brass) 22%, transparent); }
 #nav .bd { position: absolute; top: 0; right: 22%; min-width: 18px; height: 18px; border-radius: 999px; background: var(--bad); color: #fff; font-size: .7rem; display: grid; place-items: center; padding: 0 4px; }
@@ -126,7 +141,7 @@ h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
 input[type="text"] { font: inherit; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); width: 100%; user-select: text; -webkit-user-select: text; }
 label.lb { font-weight: 700; display: grid; gap: 6px; }
 .toast { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(90px + env(safe-area-inset-bottom, 0px)); background: #101a2e; color: #fff; padding: 9px 16px; border-radius: 14px; font-weight: 600; max-width: calc(100% - 32px); text-align: center; border: 1px solid rgba(255,255,255,.2); pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sheet, #nav button.hl, #nav button.fresh { animation: none; } }
 </style>
 
 <div id="app" hidden>
@@ -134,9 +149,7 @@ label.lb { font-weight: 700; display: grid; gap: 6px; }
     <div class="row1">
       <button class="ib" id="btnNews" aria-label="الأخبار">📰</button>
       <div id="date"></div>
-      <div class="speed" id="speed">
-        <button data-sp="0" aria-label="إيقاف">⏸</button><button data-sp="1" aria-label="عادي">▶</button><button data-sp="2" aria-label="سريع">⏩</button><button data-sp="3" aria-label="أسرع">⏭</button>
-      </div>
+      <div class="speed"><button id="bWait" class="txt" aria-label="انتظر">⏳ انتظر</button><button id="bSpeed" class="txt" aria-label="السرعة">×2</button></div>
     </div>
     <div class="row2" id="res"></div>
   </header>
@@ -146,6 +159,7 @@ label.lb { font-weight: 700; display: grid; gap: 6px; }
       <button id="bIn" aria-label="تكبير">＋</button><button id="bOut" aria-label="تصغير">－</button>
       <button id="bTilt" aria-label="عرض مائل">🎥</button><button id="bCenter" aria-label="مركز">🎯</button>
     </div>
+    <div id="mission" hidden></div>
     <div id="selbar" hidden></div>
     <section id="screen" class="pad" hidden></section>
   </div>
@@ -177,9 +191,9 @@ label.lb { font-weight: 700; display: grid; gap: 6px; }
 <script>
 (() => {
 /* ================= core: constants, data, helpers ================= */
-const W = 96, H = 64, TILE = 20;
+const W = 72, H = 48, TILE = 20;
 const P = 5, BAND = 6, REB = 7; // factions: 0-4 kingdoms, 5 player, 6 bandits, 7 rebels
-const SAVE_KEY = 'throne-road-save-v1';
+const SAVE_KEY = 'throne-road-save-v2';
 
 let RNG = Math.random;
 const rr = (a, b) => a + RNG() * (b - a);
@@ -408,7 +422,7 @@ function findPath(x0, y0, x1, y1) {
 }
 
 /* ---------- territory ---------- */
-const TER_R = { city: 9, town: 6.5, village: 4.5, camp: 0 };
+const TER_R = { city: 7, town: 5, village: 3.6, camp: 0 };
 function computeOwner() {
   const own = new Int8Array(W * H).fill(-1);
   const sets = G.S.filter(s => !s.dead && s.type !== 'camp');
@@ -464,11 +478,11 @@ function placeWorld() {
       for (let tries = 0; tries < 80 && !spot; tries++) {
         const c = pick(land);
         const dcap = eucl(c[0], c[1], cap.x, cap.y);
-        if (dcap < 6 || dcap > 15) continue;
+        if (dcap < 5 || dcap > 11) continue;
         // belongs closest to its own capital
         const nearest = caps.reduce((bi, p, i) => eucl(c[0], c[1], p[0], p[1]) < eucl(c[0], c[1], caps[bi][0], caps[bi][1]) ? i : bi, 0);
         if (nearest !== k) continue;
-        if (!farFromSettles(c[0], c[1], 5.5)) continue;
+        if (!farFromSettles(c[0], c[1], 4.5)) continue;
         spot = c;
       }
       if (spot) mkSettle(k, type, spot[0], spot[1]);
@@ -480,10 +494,10 @@ function placeWorld() {
     if (towns.length) { const t = pick(towns); mkArmy(k, t.x, t.y, { inf: ri(10, 14), arc: ri(5, 8), cav: ri(2, 4) }); }
   }
   // bandit camps
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     for (let tries = 0; tries < 200; tries++) {
       const c = pick(land);
-      if (!farFromSettles(c[0], c[1], 9)) continue;
+      if (!farFromSettles(c[0], c[1], 7)) continue;
       const camp = mkSettle(BAND, 'camp', c[0], c[1], 'معسكر ' + pick(['الذئب', 'الأفعى', 'الصقر الأسود', 'الغراب', 'الظلال', 'الصحراء']));
       camp.loot = ri(300, 900);
       break;
@@ -578,6 +592,13 @@ function newGame(pname, seed) {
   start = start || [cap.x + 1, cap.y + 1];
   const pa = mkArmy(P, start[0], start[1], { inf: 7, arc: 3, cav: 1 }, 'القائد ' + G.pname);
   pa.name = 'فرقة المرتزقة'; pa.lead = 3;
+  G.interactive = false; G.mission = 0; G.tut = null;
+  for (let tries = 0; tries < 300 && !G.tut; tries++) {
+    const x = start[0] + ri(-9, 9), y = start[1] + ri(-9, 9), d = eucl(x, y, start[0], start[1]);
+    if (d < 6 || d > 9.5 || !isLand(x, y) || tAt(x, y) === T.MOUNT || tAt(x, y) === T.HILL || settleAt(x, y) || ownerAt(x, y) >= 0 && false) continue;
+    if (!findPath(start[0], start[1], x, y)) continue;
+    const tb = mkArmy(BAND, x, y, { inf: 4, arc: 2, cav: 0 }); tb.noAI = true; tb.name = 'لصوص الطريق'; tb.lead = 1; G.tut = { aid: tb.id };
+  }
   genContracts();
   news(`بدأت رحلتك من قرب ${G.S[G.K[k0].capital].name}. عندك فرقة صغيرة وذهب قليل، وطموحك كبير.`, '🗡️');
   return G;
@@ -608,6 +629,7 @@ function economy() {
       s.mor = Math.min(70, s.mor + 2);
     }
     if (s.pop > cap) s.pop -= (s.pop - cap) * 0.02;
+    if (s.volTaken > 0 && G.day % 4 === 0) s.volTaken--;
     const target = 72 + s.b.clinic * 9 - (R && R.food <= 0 ? 25 : 0);
     s.health += clamp(target - s.health, -1.5, 1.5);
     if (s.health < 35) s.pop -= s.pop * 0.012;
@@ -659,36 +681,66 @@ function clash(A, B) {
 const sumLost = (before, u) => ({ inf: before.inf - u.inf, arc: before.arc - u.arc, cav: before.cav - u.cav });
 const lostTxt = l => UT.filter(t => l[t] > 0).map(t => UNITS[t].ic + l[t]).join(' ') || 'لا شي';
 
-function battleArmies(a, b) {
+const NEUTRAL = { dmg: 1, take: 1 };
+function battleSetup(a, b) {
   G.stats.battles++;
   const terA = TERR[tAt(a.x, a.y)].def, terB = TERR[tAt(b.x, b.y)].def;
-  const A = { u: a.u, m: a.morale, lead: a.lead, defB: a.path.length ? 0 : terA };
-  const B = { u: b.u, m: b.morale, lead: b.lead, defB: b.path.length ? 0 : terB };
-  const bA = uCopy(a.u), bB = uCopy(b.u);
-  for (let r = 0; r < 2 && uTot(a.u) > 0 && uTot(b.u) > 0; r++) clash(A, B);
-  a.morale = A.m; b.morale = B.m;
-  const lA = sumLost(bA, a.u), lB = sumLost(bB, b.u);
+  return {
+    a, b, bA: uCopy(a.u), bB: uCopy(b.u),
+    A: { u: a.u, m: a.morale, lead: a.lead, defB: a.path.length ? 0 : terA },
+    B: { u: b.u, m: b.morale, lead: b.lead, defB: b.path.length ? 0 : terB },
+  };
+}
+function clashMod(A, B, mA, mB) {
+  const dA = dmgOf(A, B) * mA.dmg, dB = dmgOf(B, A) * mB.dmg;
+  const fB = Math.min(0.8, dA / hpOf(B) * mB.take), fA = Math.min(0.8, dB / hpOf(A) * mA.take);
+  applyLoss(B.u, fB); applyLoss(A.u, fA);
+  A.m = clamp(A.m - 5 - 45 * fA + (fB > fA ? 6 : 0), 0, 100);
+  B.m = clamp(B.m - 5 - 45 * fB + (fA > fB ? 6 : 0), 0, 100);
+}
+function battleBroke(st) {
+  const dA = uTot(st.a.u) <= 0, dB = uTot(st.b.u) <= 0;
+  return {
+    brA: dA || st.A.m < 25 || uTot(st.a.u) < uTot(st.bA) * 0.25,
+    brB: dB || st.B.m < 25 || uTot(st.b.u) < uTot(st.bB) * 0.25,
+  };
+}
+function battleFinish(st, interactive) {
+  const { a, b } = st;
+  a.morale = st.A.m; b.morale = st.B.m;
+  const lA = sumLost(st.bA, a.u), lB = sumLost(st.bB, b.u);
   const deadA = uTot(a.u) <= 0, deadB = uTot(b.u) <= 0;
-  const brokeA = !deadA && (a.morale < 25 || uTot(a.u) < (uTot(bA)) * 0.25), brokeB = !deadB && (b.morale < 25 || uTot(b.u) < (uTot(bB)) * 0.25);
+  const brokeA = !deadA && (a.morale < 25 || uTot(a.u) < uTot(st.bA) * 0.25), brokeB = !deadB && (b.morale < 25 || uTot(b.u) < uTot(st.bB) * 0.25);
   let winner = null, loser = null;
   if (deadA || (brokeA && !brokeB)) { winner = b; loser = a; } else if (deadB || (brokeB && !brokeA)) { winner = a; loser = b; }
-  const killsA = uTot(bB) - uTot(b.u), killsB = uTot(bA) - uTot(a.u);
+  const killsA = uTot(st.bB) - uTot(b.u), killsB = uTot(st.bA) - uTot(a.u);
   G.stats.kills += (a.owner === P ? killsA : 0) + (b.owner === P ? killsB : 0);
   if (deadA) a.dead = true; if (deadB) b.dead = true;
+  let gold = 0;
   if (winner) {
     winner.morale = Math.min(100, winner.morale + 10); winner.lead = Math.min(8, winner.lead + (RNG() < 0.15 ? 1 : 0));
     const kills = loser === a ? killsA : killsB;
-    if (winner.owner <= 5) G.R[winner.owner].gold += kills * 8;
+    gold = kills * 8;
+    if (winner.owner <= 5) G.R[winner.owner].gold += gold;
     if (!loser.dead) retreat(loser);
     onDefeat(winner, loser);
   } else { a.morale = Math.max(a.morale, 20); b.morale = Math.max(b.morale, 20); }
-  if (a.owner === P || b.owner === P) {
-    const me = a.owner === P ? a : b, foe = me === a ? b : a, lm = me === a ? lA : lB, lf = me === a ? lB : lA;
+  const me = a.owner === P ? a : b.owner === P ? b : null;
+  const res = { winner, loser, lA, lB, gold, me };
+  if (me) {
+    const foe = me === a ? b : a, lm = me === a ? lA : lB, lf = me === a ? lB : lA;
     const won = winner === me, lost = loser === me;
     if (won) G.stats.won++; if (lost) G.stats.lost++;
-    EVQ.push({ type: 'report', ic: won ? '🏆' : lost ? '💀' : '⚔️', title: won ? 'انتصرت في المعركة!' : lost ? 'خسرت المعركة' : 'معركة غير حاسمة',
+    res.won = won; res.lost = lost; res.lm = lm; res.lf = lf; res.foe = foe;
+    if (!interactive) EVQ.push({ type: 'report', ic: won ? '🏆' : lost ? '💀' : '⚔️', title: won ? 'انتصرت في المعركة!' : lost ? 'خسرت المعركة' : 'معركة غير حاسمة',
       lines: [`ضد ${foe.name} (${ownerName(foe.owner)})`, `خسائرك: ${lostTxt(lm)}`, `خسائر العدو: ${lostTxt(lf)}`, `بقي لك ${uTot(me.u)} جندي ومعنوياتك ${Math.round(me.morale)}%`], win: won });
   }
+  return res;
+}
+function battleArmies(a, b) {
+  const st = battleSetup(a, b);
+  for (let r = 0; r < 2 && uTot(a.u) > 0 && uTot(b.u) > 0; r++) clashMod(st.A, st.B, NEUTRAL, NEUTRAL);
+  return battleFinish(st, false);
 }
 function retreat(a) {
   a.tgt = null; a.mp = 0; a.morale = Math.max(a.morale, 35);
@@ -750,6 +802,7 @@ function raid(a, s) {
 }
 function destroyCamp(s, a) {
   s.dead = true; G.stats.captured++;
+  if (a.owner === P) G.flags.camps = (G.flags.camps || 0) + 1;
   const gold = s.loot + 200;
   if (a.owner <= 5) G.R[a.owner].gold += gold;
   if (a.owner === P) { news(`دمّرت ${s.name} وغنمت ${fmt(gold)} ذهب`, '🏆', 'good'); EVQ.push({ type: 'report', ic: '🏴‍☠️', title: 'سقط معسكر قطاع الطرق', lines: [s.name, `الغنائم: ${fmt(gold)} ذهب`], win: true }); }
@@ -857,6 +910,8 @@ function combatPhase() {
     if (!foe) continue;
     // bandits avoid clearly stronger armies, and nobody picks fights with a caravan unless bandit
     if (a.owner === BAND && strength(a.u) < 0.6 * strength(foe.u) && !foe.caravan) { retreat(a); continue; }
+    const me = a.owner === P && !a.caravan ? a : foe.owner === P && !foe.caravan ? foe : null;
+    if (G.interactive && me) { EVQ.push({ type: 'battle', aid: a.id, bid: foe.id }); done.add(a.id); done.add(foe.id); continue; }
     battleArmies(a, foe); done.add(a.id); done.add(foe.id);
   }
   for (const a of live()) {
@@ -905,7 +960,7 @@ function aiExpand(k) {
   const R = G.R[k], sets = settlesOf(k);
   if (R.gold < 2200 || sets.length >= 9 || G.day % 20 !== k % 20) return;
   const from = pick(sets);
-  const spot = freeSpot(from.x, from.y, 12, 5.5);
+  const spot = freeSpot(from.x, from.y, 9, 4.5);
   if (!spot) return;
   R.gold -= 1500; R.mat -= 100;
   const s = mkSettle(k, 'village', spot[0], spot[1]);
@@ -975,7 +1030,7 @@ function aiArmyThink(a) {
 function aiBandits() {
   const camps = G.S.filter(s => !s.dead && s.owner === BAND && s.type === 'camp');
   if (G.day % 40 === 20 && camps.length < 3) {
-    const spot = freeSpot(ri(10, W - 10), ri(8, H - 8), 10, 9);
+    const spot = freeSpot(ri(8, W - 8), ri(6, H - 6), 8, 7);
     if (spot) {
       const c = mkSettle(BAND, 'camp', spot[0], spot[1], 'معسكر ' + pick(['الذئب', 'الأفعى', 'الصقر الأسود', 'الغراب', 'الظلال', 'الصحراء', 'الرماد']));
       c.loot = ri(300, 900); c.gar = { inf: 12, arc: 6, cav: 1 };
@@ -1093,6 +1148,7 @@ function failContract(c, why) {
 }
 function completeContract(c) {
   G.R[P].gold += c.reward; G.K[c.k].favor = Math.min(100, G.K[c.k].favor + c.favor); endContract(c);
+  G.flags.cdone = (G.flags.cdone || 0) + 1;
   news(`أنجزت عقد: ${c.title}. ربحت ${fmt(c.reward)} ذهب!`, '✅', 'good');
   EVQ.push({ type: 'report', ic: '✅', title: 'أنجزت العقد', lines: [c.title, `المكافأة: ${fmt(c.reward)} ذهب`, `ثقة ${G.K[c.k].name} فيك ارتفعت`], win: true });
   if (c.type === 'escort') { const car = armyById(c.cid); if (car) car.dead = true; }
@@ -1237,7 +1293,7 @@ const Act = {
     if (!isLand(x, y) || tAt(x, y) === T.MOUNT) return 'ما تنفع للبناء';
     const o = ownerAt(x, y);
     if (o !== -1 && o !== P) return 'أرض تابعة لمملكة ثانية';
-    if (!farFromSettles(x, y, 4.5)) return 'قريبة من مستوطنة ثانية';
+    if (!farFromSettles(x, y, 4)) return 'قريبة من مستوطنة ثانية';
     if (!G.A.some(a => a.owner === P && !a.caravan && dist(a.x, a.y, x, y) <= 3)) return 'قرّب أحد جيوشك منها (3 خطوات)';
     const R = G.R[P];
     if (R.gold < VILLAGE_COST.gold || R.mat < VILLAGE_COST.mat) return `تحتاج ${fmt(VILLAGE_COST.gold)} ذهب و${VILLAGE_COST.mat} مواد`;
@@ -1271,8 +1327,22 @@ const Act = {
     if (s.pop < n * 2 + 10) return no('السكان قليل');
     const cost = UNITS[t].cost * n;
     if (R.gold < cost) return no('الذهب ما يكفي');
-    R.gold -= cost; s.pop -= n; s.gar[t] += n;
+    R.gold -= cost; s.pop -= n; s.gar[t] += n; G.flags.recruitedHome = true;
     return ok(`جنّدت ${n} ${UNITS[t].name}`);
+  },
+  volunteers(sid, t) {
+    const s = G.S[sid], R = G.R[P]; if (!s || s.dead) return no('؟');
+    if (hostile(P, s.owner)) return no('هذي معادية');
+    const army = G.A.find(x => x.owner === P && !x.caravan && dist(x.x, x.y, s.x, s.y) <= 1);
+    if (!army) return no('قرّب جيشك من ' + s.name);
+    if (t === 'cav' && s.type === 'village') return no('الفرسان يتجندون من المدن فقط');
+    const n = t === 'cav' ? 3 : 5, cost = Math.round(UNITS[t].cost * n * 1.1);
+    const pool = Math.floor(s.pop / 9) - (s.volTaken || 0);
+    if (pool < n) return no('ما فيه متطوعين كفاية الحين. ارجع بعد كم يوم.');
+    if (R.gold < cost) return no('الذهب ما يكفي (' + fmt(cost) + ')');
+    R.gold -= cost; army.u[t] += n; s.volTaken = (s.volTaken || 0) + n; s.pop = Math.max(6, s.pop - n * 0.4);
+    G.flags.recruited = true;
+    return ok(`انضم ${n} ${UNITS[t].name} لجيشك`);
   },
   formArmy(sid) {
     const s = G.S[sid]; if (!s || s.owner !== P) return no('؟');
@@ -1420,6 +1490,8 @@ const cam = { x: W / 2, y: H / 2, s: 13, tilt: false };
 const view = { w: 360, h: 600, dpr: 1 };
 let cv = null, ctx = null, terr = null;
 const MARK = []; // markers injected by the UI: {x, y, ic}
+let MTARGET = null; // current mission target {x, y}
+let onUserPan = null; // called when the player drags the map by hand
 let sel = null;   // current selection: {k:'army'|'settle'|'tile', id|x,y}
 
 function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
@@ -1606,6 +1678,28 @@ function draw(now) {
   }
   items.sort((p, q) => p.d - q.d);
   for (const it of items) it.f();
+  // the mission target: pulsing ring + bouncing arrow, or an arrow on the screen edge when it is off-screen
+  if (MTARGET) {
+    const [tx, ty] = proj(MTARGET.x + 0.5, MTARGET.y + 0.5), pulse = (now % 1100) / 1100;
+    const mx = 34, mt = 96, mb = 150;
+    const inside = tx > mx && tx < view.w - mx && ty > mt && ty < view.h - mb;
+    if (inside) {
+      const r = clamp(cam.s * 0.9, 16, 34) * (1 + pulse * 0.6);
+      ctx.strokeStyle = `rgba(255,224,138,${1 - pulse})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(tx, ty, r, 0, 7); ctx.stroke();
+      ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tx, ty, clamp(cam.s * 0.9, 16, 34) * 0.85, 0, 7); ctx.stroke();
+      const bob = Math.sin(now / 200) * 6, ay = ty - clamp(cam.s * 2.6, 50, 92) + bob;
+      ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText('⬇️', tx, ay); ctx.fillText('⬇️', tx, ay);
+    } else {
+      const cx = view.w / 2, cy = (mt + view.h - mb) / 2, dx = tx - cx, dy = ty - cy, ang = Math.atan2(dy, dx);
+      const kx = (view.w / 2 - mx) / Math.max(1, Math.abs(dx)), ky = ((view.h - mb - mt) / 2) / Math.max(1, Math.abs(dy)), kk = Math.min(kx, ky, 1e9);
+      const ex = cx + dx * kk, ey = cy + dy * kk, dd = Math.round(Math.hypot(MTARGET.x - cam.x, MTARGET.y - cam.y));
+      ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang);
+      ctx.fillStyle = '#ffe08a'; ctx.strokeStyle = '#3a2a00'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -15); ctx.lineTo(-4, 0); ctx.lineTo(-10, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.font = '700 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.75)';
+      ctx.strokeText(dd + ' خطوة', ex - Math.cos(ang) * 30, ey - Math.sin(ang) * 30 + 5); ctx.fillStyle = '#fff'; ctx.fillText(dd + ' خطوة', ex - Math.cos(ang) * 30, ey - Math.sin(ang) * 30 + 5);
+    }
+  }
   // contract markers
   for (const m of MARK) {
     const [sx, sy] = proj(m.x + 0.5, m.y + 0.5), bob = Math.sin(now / 280) * 3;
@@ -1646,7 +1740,7 @@ function setupInput(onTap) {
     const nx = e.offsetX, ny = e.offsetY;
     if (ptr.size === 1) {
       moved += Math.hypot(nx - p.x, ny - p.y);
-      if (moved > 6) { const [ax, ay] = unproj(p.x, p.y), [bx, by] = unproj(nx, ny); cam.x += ax - bx; cam.y += ay - by; clampCam(); }
+      if (moved > 6) { const [ax, ay] = unproj(p.x, p.y), [bx, by] = unproj(nx, ny); cam.x += ax - bx; cam.y += ay - by; clampCam(); if (onUserPan) onUserPan(); }
     } else if (ptr.size === 2) {
       p.x = nx; p.y = ny;
       const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
@@ -1673,15 +1767,237 @@ function resizeCanvas() {
 }
 function centerOn(x, y, s) { cam.x = x + 0.5; cam.y = y + 0.5; if (s) cam.s = s; clampCam(); }
 
-/* ================= UI: HUD, selection, screens, sheets, main loop ================= */
+/* ================= guided missions + progressive unlocks ================= */
+const mainArmy = () => armiesOf(P).filter(a => !a.caravan).sort((x, y) => strength(y.u) - strength(x.u))[0] || null;
+function nearestSettle(pred) {
+  const me = mainArmy(); if (!me) return null;
+  return G.S.filter(s => !s.dead && pred(s)).sort((a, b) => dist(me.x, me.y, a.x, a.y) - dist(me.x, me.y, b.x, b.y))[0] || null;
+}
+const pt = s => s ? { x: s.x, y: s.y } : null;
+function contractTarget() {
+  const c = G.active[0]; if (!c) return null;
+  if (c.type === 'hunt') return pt(armyById(c.aid));
+  if (c.type === 'escort') return pt(armyById(c.cid));
+  return pt(G.A.find(a => a.owner === c.x && !a.caravan));
+}
+function foundTarget() {
+  const me = mainArmy(); if (!me) return null;
+  let f = G.flags.foundSpot;
+  if (!f || !isLand(f[0], f[1]) || ownerAt(f[0], f[1]) !== -1 || !farFromSettles(f[0], f[1], 4)) { f = freeSpot(me.x, me.y, 12, 4.2); G.flags.foundSpot = f; }
+  return f ? { x: f[0], y: f[1] } : null;
+}
+const myTown = () => pt(settlesOf(P)[0]);
+
+const MISSIONS = [
+  { id: 'kill', ic: '🎯', t: 'اهزم لصوص الطريق', d: 'اضغط عليهم (🎯) في الخريطة. جيشك يروح لهم لحاله، وتبدأ المعركة.',
+    target: () => pt(G.tut && armyById(G.tut.aid)), done: () => !(G.tut && armyById(G.tut.aid)), reward: 200 },
+  { id: 'recruit', ic: '👥', t: 'جنّد متطوعين', d: 'اضغط القرية المضيئة ليتحرك جيشك لها. لما توصل يطلع تحت زر "جنّد".',
+    target: () => pt(nearestSettle(x => x.type !== 'camp' && !hostile(P, x.owner))), done: () => !!G.flags.recruited, reward: 100 },
+  { id: 'contract', ic: '📜', t: 'اقبل عقدًا', d: 'افتح تبويب 📜 العقود تحت، واختر أي عقد واضغط "قبول العقد".', hl: 'contracts',
+    done: () => G.active.length > 0 || (G.flags.cdone || 0) > 0, reward: 0 },
+  { id: 'cdone', ic: '🎯', t: 'أنجز العقد', d: 'اتبع العلامة على الخريطة (🎯 أو 📦). المكافأة ذهب وثقة.', target: contractTarget,
+    done: () => (G.flags.cdone || 0) >= 1, reward: 0 },
+  { id: 'found', ic: '🏘️', t: 'أسّس قريتك', d: () => `اضغط الأرض المضيئة (غير الملونة)، ثم زر "ابنِ قرية". تحتاج ${fmt(VILLAGE_COST.gold)} ذهب.`, target: foundTarget,
+    done: () => settlesOf(P).length >= 1, reward: 0 },
+  { id: 'market', ic: '🏪', t: 'ابنِ سوقًا', d: 'افتح 🏰 مدني ← قريتك ← "سوق". السوق يعطيك ذهب كل يوم.', hl: 'towns', target: myTown,
+    done: () => settlesOf(P).some(s => s.b.market >= 1), reward: 150 },
+  { id: 'barracks', ic: '⚔️', t: 'جهّز جيشك', d: 'في قريتك ابنِ ثكنة، ثم جنّد جنودًا.', hl: 'towns', target: myTown, done: () => !!G.flags.recruitedHome, reward: 150 },
+  { id: 'camp', ic: '⛺', t: 'دمّر معسكر قطاع الطرق', d: 'اضغط المعسكر (⛺) بجيشك لحصاره. لازم جيشك يكون أقوى منه.',
+    target: () => pt(nearestSettle(x => x.type === 'camp')), done: () => (G.flags.camps || 0) >= 1, reward: 400 },
+  { id: 'trust', ic: '👑', t: 'اكسب ثقة الممالك', d: 'أنجز 3 عقود، وبعدها افتح 👑 الممالك: تحالف، حرب، أو انقلاب.', hl: 'realms',
+    done: () => (G.flags.cdone || 0) >= 3, reward: 300 },
+  { id: 'final', ic: '🌍', t: 'ملك العالم', d: () => { const all = G.S.filter(s => !s.dead && s.type !== 'camp').length; return `سيطر على ${Math.ceil(all * 0.6)} مدينة (عندك ${settlesOf(P).length} من ${all}). حارب، تحالف، أو انقلب.`; }, done: () => false, reward: 0 },
+];
+const missionIdx = id => MISSIONS.findIndex(m => m.id === id);
+const curMission = () => MISSIONS[G.mission] || null;
+const missionDesc = m => typeof m.d === 'function' ? m.d() : m.d;
+const missionTarget = () => { const m = curMission(); return m && m.target ? m.target() : null; };
+
+function checkMission() {
+  if (!G || G.won || G.lost) return;
+  for (let guard = 0; guard < 4; guard++) {
+    const m = curMission();
+    if (!m) return;
+    if (m.id === 'cdone' && !G.active.length && (G.flags.cdone || 0) < 1) { G.mission = missionIdx('contract'); continue; }
+    if (!m.done()) return;
+    if (m.reward) G.R[P].gold += m.reward;
+    EVQ.push({ type: 'toast', text: `✅ أنجزت المهمة: ${m.t}${m.reward ? ` (+${fmt(m.reward)} ذهب)` : ''}` });
+    G.mission++;
+  }
+}
+
+function isUnlocked(name) {
+  if (name === 'map' || name === 'contracts') return true;
+  const mi = G.mission || 0;
+  if (name === 'towns') return settlesOf(P).length > 0 || mi > missionIdx('found');
+  if (name === 'armies') return mi > missionIdx('market') || armiesOf(P).filter(a => !a.caravan).length >= 2;
+  if (name === 'realms') return mi >= missionIdx('trust') || G.day >= 150 || (G.flags.cdone || 0) >= 2;
+  return true;
+}
+
+/* ================= the battle screen: watch, and give one order per round ================= */
+let BT = null;
+const ANIM_MS = 2300;
+const ORDERS = [
+  { id: 'attack', ic: '⚔️', t: 'هجوم', d: 'ضرر أكبر وخسائر أكبر' },
+  { id: 'hold', ic: '🛡️', t: 'ثبات', d: 'خسائر أقل وضرر أقل' },
+  { id: 'flank', ic: '🐎', t: 'التفاف', d: 'الفرسان يضربون من الجنب', need: 'cav' },
+  { id: 'volley', ic: '🏹', t: 'وابل سهام', d: 'الرماة يمطرون العدو', need: 'arc' },
+];
+function orderMod(order, u) {
+  const atk = u.inf * UNITS.inf.atk + u.arc * UNITS.arc.atk + u.cav * UNITS.cav.atk || 1;
+  if (order === 'attack') return { dmg: 1.35, take: 1.2 };
+  if (order === 'hold') return { dmg: 0.85, take: 0.7 };
+  if (order === 'flank') return { dmg: 1 + 1.15 * (u.cav * UNITS.cav.atk / atk), take: 1.05 };
+  if (order === 'volley') return { dmg: 1 + 0.9 * (u.arc * UNITS.arc.atk / atk), take: 0.9 };
+  return NEUTRAL;
+}
+function foeOrder(u) {
+  const r = RNG();
+  if (u.cav > 0 && r < 0.15) return 'flank';
+  if (u.arc > 0 && r < 0.3) return 'volley';
+  return r < 0.72 ? 'attack' : 'hold';
+}
+
+function openBattle(ev) {
+  const a = armyById(ev.aid), b = armyById(ev.bid);
+  if (!a || !b || a.dead || b.dead || !hostile(a.owner, b.owner) || dist(a.x, a.y, b.x, b.y) > 1) return false;
+  const me = a.owner === P && !a.caravan ? a : b, foe = me === a ? b : a;
+  const st = battleSetup(me, foe);
+  BT = { st, me, foe, round: 0, max: 4, busy: false, res: null, anim: null, start: { me: uTot(me.u), foe: uTot(foe.u) }, shown: { me: uTot(me.u), foe: uTot(foe.u) }, ground: TERR[tAt(me.x, me.y)] };
+  BT.t = tAt(me.x, me.y);
+  openSheet(`<h2>⚔️ معركة</h2><div class="small muted" style="text-align:center">${esc(me.name)} ضد ${esc(foe.name)} (${esc(ownerName(foe.owner))})</div>
+    <canvas id="bcv" width="680" height="300" style="width:100%;height:auto;border-radius:14px;display:block"></canvas><div id="bpanel"></div>`);
+  battlePanel();
+  requestAnimationFrame(battleLoop);
+  return true;
+}
+function battleLoop() { if (!BT) return; drawBattle(performance.now()); requestAnimationFrame(battleLoop); }
+
+function battlePanel() {
+  const B = BT, el = document.getElementById('bpanel'); if (!B || !el) return;
+  const st = B.st, mine = B.me.u;
+  if (B.res) { el.innerHTML = battleResultHtml(); return; }
+  const side = (label, u, m, cls) => `<div class="bside"><b>${label} <span class="num">${uTot(u)}</span></b>${bar(m, cls)}<small class="muted">${unitsTxt(u)} · معنويات ${Math.round(m)}%</small></div>`;
+  const orders = ORDERS.filter(o => !o.need || mine[o.need] > 0).map(o => `<button class="btn ord" data-bord="${o.id}" ${B.busy ? 'disabled' : ''}><b>${o.ic} ${o.t}</b><small>${o.d}</small></button>`).join('');
+  el.innerHTML = `<div class="bsides">${side('🟦 جيشك', B.me.u, st.A.m, 'blue')}${side('🟥 العدو', B.foe.u, st.B.m, 'bad')}</div>
+    <div class="hint" style="text-align:center">${B.busy ? 'القتال شغال…' : `الجولة ${B.round + 1} من ${B.max}: اختر أمرًا لجيشك`}</div>
+    <div class="orders">${orders}<button class="btn ord" data-bord="retreat" ${B.busy ? 'disabled' : ''}><b>🏳️ انسحاب</b><small>تنقذ جنودك وتخسر المعركة</small></button></div>
+    <div class="row-btns"><button class="btn" data-bauto="1" ${B.busy ? 'disabled' : ''}>⏩ قتال تلقائي</button></div>`;
+}
+function battleResultHtml() {
+  const r = BT.res, me = BT.me;
+  const title = r.won ? 'انتصرت!' : r.lost ? 'خسرت المعركة' : 'معركة غير حاسمة';
+  return `<div class="big-ic">${r.won ? '🏆' : r.lost ? '💀' : '⚔️'}</div><h2>${title}</h2>
+    <div class="lines"><div>خسائرك: ${lostTxt(r.lm)}</div><div>خسائر العدو: ${lostTxt(r.lf)}</div><div>بقي لك ${uTot(me.u)} جندي · معنويات ${Math.round(me.morale)}%</div>${r.gold ? `<div>الغنائم: 💰 ${fmt(r.gold)}</div>` : ''}${r.lost && !me.dead ? '<div>جيشك انسحب لأقرب مدينة</div>' : ''}</div>
+    <div class="row-btns"><button class="btn primary" data-bend="1">تمام</button></div>`;
+}
+function battleOrder(order) {
+  const B = BT; if (!B || B.busy || B.res) return;
+  const st = B.st;
+  if (order === 'retreat') { applyLoss(st.A.u, 0.08); st.A.m = Math.min(st.A.m, 10); return battleEnd(); }
+  const fo = foeOrder(st.b.u), before = { me: uTot(st.a.u), foe: uTot(st.b.u) };
+  clashMod(st.A, st.B, orderMod(order, st.a.u), orderMod(fo, st.b.u));
+  B.round++;
+  B.anim = { t0: performance.now(), from: before, to: { me: uTot(st.a.u), foe: uTot(st.b.u) }, mine: order, foe: fo };
+  B.busy = true; battlePanel();
+  setTimeout(() => {
+    if (!BT || BT !== B) return;
+    B.busy = false; B.shown = { ...B.anim.to }; B.anim = null;
+    const br = battleBroke(st);
+    if (br.brA || br.brB || B.round >= B.max) battleEnd(); else battlePanel();
+  }, ANIM_MS);
+}
+function battleAuto() {
+  const B = BT; if (!B || B.busy || B.res) return;
+  const st = B.st;
+  while (B.round < B.max) {
+    const br = battleBroke(st); if (br.brA || br.brB) break;
+    clashMod(st.A, st.B, orderMod('attack', st.a.u), orderMod(foeOrder(st.b.u), st.b.u)); B.round++;
+  }
+  B.shown = { me: uTot(st.a.u), foe: uTot(st.b.u) };
+  battleEnd();
+}
+function battleEnd() {
+  const B = BT, st = B.st, br = battleBroke(st);
+  if (!br.brA && !br.brB) { // the side that is weaker now breaks, so every battle ends with a result
+    const sa = strength(st.a.u) * (st.A.m + 20), sb = strength(st.b.u) * (st.B.m + 20);
+    if (sa >= sb) st.B.m = Math.min(st.B.m, 20); else st.A.m = Math.min(st.A.m, 20);
+  }
+  B.res = battleFinish(st, true);
+  G.A = G.A.filter(a => !a.dead && uTot(a.u) > 0);
+  B.shown = { me: uTot(B.me.u), foe: uTot(B.foe.u) };
+  battlePanel();
+}
+
+/* ---------- the little animated field ---------- */
+function drawSoldier(c, x, y, type, col, dir, t, hit) {
+  c.save(); c.translate(x, y); c.scale(1.75, 1.75);
+  if (hit) c.translate((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3);
+  if (type === 'cav') {
+    c.fillStyle = '#5a3d24'; c.beginPath(); c.ellipse(0, 5, 11, 6, 0, 0, 7); c.fill();
+    c.fillRect(dir * 8 - 2, -3, 4, 9); c.fillRect(-9, 9, 3, 6); c.fillRect(5, 9, 3, 6);
+  }
+  c.fillStyle = col; c.fillRect(-4, -9, 8, 12);
+  c.fillStyle = '#f0c9a0'; c.beginPath(); c.arc(0, -13, 4, 0, 7); c.fill();
+  c.fillStyle = '#2a2a2a'; c.fillRect(-4.5, -17, 9, 3);
+  if (type === 'inf') { c.fillStyle = '#d8d8d8'; c.fillRect(dir * 5, -9, 5 * dir < 0 ? -2 : 2, 12); c.strokeStyle = '#ddd'; c.lineWidth = 2; c.beginPath(); c.moveTo(dir * -4, -5); c.lineTo(dir * -4 + dir * -9, -14); c.stroke(); }
+  if (type === 'arc') { c.strokeStyle = '#6b4a2a'; c.lineWidth = 2; c.beginPath(); c.arc(dir * 7, -4, 7, dir > 0 ? -1.2 : Math.PI - 1.2, dir > 0 ? 1.2 : Math.PI + 1.2); c.stroke(); }
+  if (type === 'cav') { c.strokeStyle = '#ddd'; c.lineWidth = 2; c.beginPath(); c.moveTo(dir * 2, -8); c.lineTo(dir * 18, -12); c.stroke(); }
+  c.restore();
+}
+function squad(u, shown, startTotal) {
+  const scale = Math.max(1, Math.ceil(startTotal / 25));
+  const n = Math.max(shown > 0 ? 1 : 0, Math.round(shown / scale));
+  const tot = uTot(u) || 1, list = [];
+  for (const t of ['cav', 'arc', 'inf']) { const k = Math.round(n * u[t] / tot); for (let i = 0; i < k; i++) list.push(t); }
+  while (list.length < n) list.push('inf');
+  return list.slice(0, n);
+}
+function drawBattle(now) {
+  const cvb = document.getElementById('bcv'); if (!cvb || !BT) return;
+  const c = cvb.getContext('2d'), w = cvb.width, h = cvb.height, B = BT;
+  const sky = c.createLinearGradient(0, 0, 0, h * 0.45); sky.addColorStop(0, '#7fb4e6'); sky.addColorStop(1, '#cfe6f7');
+  c.fillStyle = sky; c.fillRect(0, 0, w, h * 0.45);
+  const gcol = { 1: '#d3b873', 2: '#7fb261', 3: '#5a8f55', 4: '#a79e70', 5: '#8e919b' }[B.t] || '#7fb261';
+  c.fillStyle = gcol; c.fillRect(0, h * 0.42, w, h * 0.58);
+  c.fillStyle = 'rgba(0,0,0,.12)'; for (let i = 0; i < 14; i++) c.fillRect((i * 97) % w, h * 0.5 + (i * 41) % (h * 0.45), 26, 3);
+  // timeline of the animation
+  let phase = 0, k = 0;
+  if (B.anim) { k = Math.min(1, (now - B.anim.t0) / ANIM_MS); phase = k < 0.34 ? 0 : k < 0.78 ? 1 : 2; }
+  const reach = !B.anim ? 0 : phase === 0 ? k / 0.34 : phase === 1 ? 1 : 1 - (k - 0.78) / 0.22 * 0.7;
+  const shock = phase === 1;
+  const cnt = (s, from, to) => B.anim ? Math.round(from + (to - from) * (k < 0.5 ? 0 : Math.min(1, (k - 0.5) / 0.4))) : s;
+  const meN = B.anim ? cnt(B.shown.me, B.anim.from.me, B.anim.to.me) : B.shown.me, foeN = B.anim ? cnt(B.shown.foe, B.anim.from.foe, B.anim.to.foe) : B.shown.foe;
+  const scaleStart = Math.max(B.start.me, B.start.foe);
+  const side = (u, n, left) => {
+    const list = squad(u, n, scaleStart), rows = 5, cols = Math.ceil(list.length / rows) || 1;
+    const baseX = left ? 60 + reach * 190 : w - 60 - reach * 190, dir = left ? 1 : -1;
+    list.forEach((t, i) => {
+      const col = Math.floor(i / rows), row = i % rows;
+      const x = baseX - dir * col * 34 + (shock ? Math.sin(now / 55 + i) * 4 : 0), y = h * 0.43 + row * 34 + (t === 'cav' ? 2 : 0) + (col % 2) * 6;
+      drawSoldier(c, x, y, t, left ? '#2b78e4' : '#d1495b', dir, now, shock && col === 0);
+    });
+  };
+  // draw back rows first so the front overlaps naturally
+  side(B.me.u, meN, true); side(B.foe.u, foeN, false);
+  if (shock) { c.strokeStyle = '#fff3b0'; c.lineWidth = 3; for (let i = 0; i < 12; i++) { const x = w / 2 + (Math.random() - 0.5) * 90, y = h * 0.43 + Math.random() * 150; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (Math.random() - 0.5) * 18, y - 8 - Math.random() * 10); c.stroke(); } }
+  if (B.anim) {
+    c.font = '34px sans-serif'; c.textAlign = 'center';
+    const ic = o => ({ attack: '⚔️', hold: '🛡️', flank: '🐎', volley: '🏹' }[o] || '');
+    c.fillText(ic(B.anim.mine), 90, 48); c.fillText(ic(B.anim.foe), w - 90, 48);
+  }
+}
+
+/* ================= UI: HUD, mission banner, selection, screens, sheets, main loop ================= */
 const el = {};
-const ui = { screen: null, resume: 0, acc: 0, last: 0, started: false, sheetOpen: false, ev: null };
-const DAYMS = [0, 800, 340, 120];
+const ui = { screen: null, acc: 0, last: 0, started: false, sheetOpen: false, ev: null, wait: false, speed: 2, follow: false, followId: 0, mOpen: true, unl: {} };
+const DAYMS = [0, 650, 300, 130];
 const $ = s => document.querySelector(s);
 let toastTimer = 0;
 function toast(msg) {
   const t = el.toast; t.textContent = msg; t.hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2800);
 }
 const rateTxt = v => { const r = Math.round(v); return `<small class="${r >= 0 ? 'plus' : 'minus'}"><span class="num">${r >= 0 ? '+' : '−'}${Math.abs(r)}</span></small>`; };
 const bar = (v, cls = '') => `<div class="bar ${cls}"><div style="width:${clamp(v, 0, 100)}%"></div></div>`;
@@ -1689,23 +2005,51 @@ const unitsTxt = u => UT.filter(t => u[t] > 0).map(t => `${UNITS[t].ic}${u[t]}`)
 const relOf = k => G.rel[P][k];
 const relChip = k => { const r = relOf(k); return `<span class="chip ${r === 1 ? 'war' : r === 2 ? 'ally' : ''}">${r === 1 ? '⚔️ حرب' : r === 2 ? '🤝 حلف' : '🕊️ سلم'}</span>`; };
 const myTotalUnits = () => armiesOf(P).filter(a => !a.caravan).reduce((n, a) => n + uTot(a.u), 0) + settlesOf(P).reduce((n, s) => n + uTot(s.gar), 0);
+const NAV_NAME = { towns: 'مدني', armies: 'جيوشي', realms: 'الممالك' };
+
+/* ---------- time: it runs while you move (or while you choose to wait) ---------- */
+function playerBusy() {
+  return G.A.some(a => {
+    if (a.owner !== P || a.caravan) return false;
+    if (a.path.length > 0) return true;
+    if (a.tgt && a.tgt.k === 'settle') { const s = G.S[a.tgt.id]; return !!s && !s.dead && dist(a.x, a.y, s.x, s.y) <= 1 && hostile(P, s.owner); }
+    return false;
+  });
+}
+const timeRunning = () => !!G && ui.started && !ui.sheetOpen && !ui.screen && (ui.wait || playerBusy());
 
 /* ---------- top bar ---------- */
 function renderTop() {
   if (!G) return;
-  const R = G.R[P], inc = incomeOf(P);
-  el.date.textContent = `اليوم ${dayOfYear()} · السنة ${yearOf()}`;
-  el.res.innerHTML = `<span class="res">💰 <span class="num">${fmt(R.gold)}</span>${rateTxt(inc.gold)}</span><span class="res">🌾 <span class="num">${fmt(R.food)}</span>${rateTxt(inc.food)}</span><span class="res">🪵 <span class="num">${fmt(R.mat)}</span>${rateTxt(inc.mat)}</span>`;
-  document.querySelectorAll('#speed button').forEach(b => b.classList.toggle('on', +b.dataset.sp === (ui.resume || G.speed)));
-  document.querySelectorAll('#nav button').forEach(b => { b.classList.toggle('on', (b.dataset.nav === 'map' && !ui.screen) || b.dataset.nav === ui.screen); });
+  const R = G.R[P], inc = incomeOf(P), run = timeRunning();
+  el.date.innerHTML = `اليوم ${dayOfYear()} · السنة ${yearOf()}${run ? '' : ' <span class="muted small">⏸ الوقت واقف</span>'}`;
+  const showMat = isUnlocked('towns');
+  el.res.innerHTML = `<span class="res">💰 <span class="num">${fmt(R.gold)}</span>${rateTxt(inc.gold)}</span><span class="res">🌾 <span class="num">${fmt(R.food)}</span>${rateTxt(inc.food)}</span>${showMat ? `<span class="res">🪵 <span class="num">${fmt(R.mat)}</span>${rateTxt(inc.mat)}</span>` : ''}`;
+  el.bWait.classList.toggle('on', ui.wait);
+  el.bSpeed.textContent = '×' + ui.speed;
+  const m = curMission();
+  document.querySelectorAll('#nav button').forEach(b => {
+    const name = b.dataset.nav, un = isUnlocked(name);
+    b.hidden = !un;
+    if (un && !ui.unl[name] && name !== 'map' && name !== 'contracts') { ui.unl[name] = true; if (ui.started) { toast(`🔓 انفتح تبويب ${NAV_NAME[name]}`); b.classList.add('fresh'); setTimeout(() => b.classList.remove('fresh'), 6000); } }
+    b.classList.toggle('on', (name === 'map' && !ui.screen) || name === ui.screen);
+    b.classList.toggle('hl', !!(m && m.hl === name && ui.screen !== name));
+  });
   const bd = document.querySelector('#nav [data-nav=contracts]');
   const old = bd.querySelector('.bd'); if (old) old.remove();
   if (G.active.length) { const b = document.createElement('span'); b.className = 'bd'; b.textContent = G.active.length; bd.appendChild(b); }
   el.bTilt.classList.toggle('on', cam.tilt);
 }
-function setSpeed(s) { if (!G) return; if (ui.sheetOpen) { ui.resume = s; renderTop(); return; } G.speed = s; ui.acc = 0; renderTop(); }
 
-/* ---------- markers for active contracts ---------- */
+/* ---------- mission banner ---------- */
+function renderMission() {
+  const m = curMission(), box = el.mission;
+  if (!G || !m || ui.screen) { box.hidden = true; return; }
+  box.hidden = false;
+  let extra = '';
+  if (m.id === 'found' && G.R[P].gold < VILLAGE_COST.gold) extra = `<div class="m-d minus">تنقصك ${fmt(VILLAGE_COST.gold - G.R[P].gold)} ذهب. اقبل عقودًا أكثر.</div>`;
+  box.innerHTML = `<div class="m-h"><span class="mi">${m.ic}</span><b>${esc(m.t)}</b>${missionTarget() ? '<button class="m-go" data-mgo="1">📍 أرِني</button>' : ''}</div>${ui.mOpen ? `<div class="m-d">${esc(missionDesc(m))}</div>${extra}` : ''}`;
+}
 function updateMarks() {
   MARK.length = 0;
   if (!G) return;
@@ -1713,6 +2057,7 @@ function updateMarks() {
     if (c.type === 'hunt') { const b = armyById(c.aid); if (b) MARK.push({ x: b.x, y: b.y, ic: '🎯' }); }
     if (c.type === 'escort') { const car = armyById(c.cid); if (car) MARK.push({ x: car.x, y: car.y, ic: '📦' }); const B = G.S[c.to]; if (B) MARK.push({ x: B.x, y: B.y, ic: '🏁' }); }
   }
+  MTARGET = ui.screen ? null : missionTarget();
 }
 
 /* ---------- selection bar ---------- */
@@ -1725,21 +2070,30 @@ function renderSel() {
   else html = selTile(sel.x, sel.y);
   el.selbar.innerHTML = html; el.selbar.hidden = false;
 }
+function volunteersHtml(a) {
+  const s = G.S.find(x => !x.dead && x.type !== 'camp' && !hostile(P, x.owner) && dist(a.x, a.y, x.x, x.y) <= 1);
+  if (!s) return '';
+  const pool = Math.max(0, Math.floor(s.pop / 9) - (s.volTaken || 0)), cost = (t, n) => fmt(Math.round(UNITS[t].cost * n * 1.1));
+  return `<div class="lines"><div><b>👥 متطوعون في ${esc(s.name)}</b> <span class="muted small">متاح الحين: ${pool}</span></div>
+    <div class="acts"><button class="btn primary" data-vol="${s.id}:inf">🛡️ +5 مشاة 💰${cost('inf', 5)}</button><button class="btn" data-vol="${s.id}:arc">🏹 +5 رماة 💰${cost('arc', 5)}</button>${s.type !== 'village' ? `<button class="btn" data-vol="${s.id}:cav">🐎 +3 فرسان 💰${cost('cav', 3)}</button>` : ''}</div></div>`;
+}
 function selArmy(a) {
   const mine = a.owner === P && !a.caravan;
   const head = `<div class="sel-h"><span class="dot" style="background:${facColor(a.owner)}"></span><b>${esc(a.name)}</b><button class="x" data-sa="clear" aria-label="إغلاق">✕</button></div>`;
   if (mine) {
     const here = settleAt(a.x, a.y), mates = G.A.some(b => b !== a && b.owner === P && !b.caravan && b.x === a.x && b.y === a.y);
     const st = a.tgt && a.tgt.k === 'settle' ? `يحاصر/رايح لـ${esc(G.S[a.tgt.id].name)}` : a.tgt && a.tgt.k === 'army' ? 'يطارد عدوًا' : a.tgt && a.tgt.k === 'friend' ? 'يرافق قافلة' : a.path.length ? `في الطريق (${a.path.length} خطوة)` : 'واقف';
-    return `${head}<div class="facts"><span class="fact">${unitsTxt(a.u)}</span><span class="fact">معنويات ${Math.round(a.morale)}%</span><span class="fact">${esc(a.leader)}</span><span class="fact">${st}</span></div>
+    const first = !G.flags.moved;
+    return `${head}<div class="facts"><span class="fact">${unitsTxt(a.u)}</span><span class="fact">معنويات ${Math.round(a.morale)}%</span><span class="fact">${st}</span></div>
+      ${volunteersHtml(a)}
       <div class="acts"><button class="btn" data-sa="stop">⏹ قف</button><button class="btn" data-sa="split">✂️ قسّم</button>${mates ? '<button class="btn" data-sa="merge">🔗 ادمج</button>' : ''}${here && here.owner === P ? '<button class="btn" data-sa="garrison">🏠 أدخل الحامية</button>' : ''}</div>
-      <div class="hint">اضغط أي مكان على الخريطة لتحريك الجيش، أو اضغط عدوًا لمهاجمته، أو مدينة معادية لحصارها.</div>`;
+      <div class="hint">${first ? '👆 اضغط أي مكان في الخريطة لتحريك جيشك.' : 'اضغط مكانًا للتحرك، أو عدوًا لمهاجمته، أو مدينة معادية لحصارها.'}</div>`;
   }
-  const me = armiesOf(P).filter(x => !x.caravan).sort((x, y) => strength(y.u) - strength(x.u))[0];
+  const me = mainArmy();
   const ratio = me ? strength(a.u) / Math.max(1, strength(me.u)) : 0;
   const cmp = !me ? '' : ratio > 1.3 ? '<span class="fact minus">أقوى منك بوضوح</span>' : ratio > 0.8 ? '<span class="fact">قوة متقاربة</span>' : '<span class="fact plus">أضعف منك</span>';
   return `${head}<div class="facts"><span class="fact">${esc(ownerName(a.owner))}</span><span class="fact">${uTot(a.u)} مقاتل</span>${cmp}${a.owner < 5 ? relChip(a.owner) : ''}</div>
-    <div class="hint">${hostile(P, a.owner) ? 'عدو. اختر جيشك ثم اضغط عليه لمهاجمته.' : 'ليس عدوًا الحين.'}</div>`;
+    <div class="hint">${hostile(P, a.owner) ? 'عدو. اضغط جيشك أول ثم اضغط عليه لمهاجمته.' : 'ليس عدوًا الحين.'}</div>`;
 }
 function selSettle(s) {
   const own = s.owner === P;
@@ -1747,13 +2101,13 @@ function selSettle(s) {
   const gar = own ? unitsTxt(s.gar) : `~${Math.round(uTot(s.gar) / 5) * 5} جندي`;
   return `${head}<div class="facts"><span class="fact">${TYPE_AR[s.type]}</span><span class="fact">${esc(ownerName(s.owner))}</span><span class="fact">👥 ${Math.floor(s.pop)}</span><span class="fact">حامية ${gar}</span>${s.siege ? '<span class="fact minus">🔥 تحت الحصار</span>' : ''}</div>
     <div class="acts">${own ? `<button class="btn primary" data-sa="open">افتح المدينة</button>` : ''}</div>
-    ${!own && hostile(P, s.owner) ? '<div class="hint">اختر جيشك ثم اضغط عليها لحصارها.</div>' : ''}`;
+    ${!own && hostile(P, s.owner) ? '<div class="hint">اضغط جيشك أول ثم اضغط عليها لحصارها.</div>' : !own ? '<div class="hint">اضغط جيشك ثم اضغط هنا ليدخلها ويجنّد متطوعين.</div>' : ''}`;
 }
 function selTile(x, y) {
   const t = tAt(x, y), o = ownerAt(x, y);
   const head = `<div class="sel-h"><span class="dot" style="background:${o >= 0 ? facColor(o) : '#aaa'}"></span><b>${TERR[t].name}</b><button class="x" data-sa="clear" aria-label="إغلاق">✕</button></div>`;
   const why = t === T.WATER ? 'ماء' : Act.foundCheck(x, y);
-  return `${head}<div class="facts"><span class="fact">${o >= 0 ? 'أرض ' + esc(ownerName(o)) : 'أرض فاضية'}</span><span class="fact">تكلفة المرور ${TERR[t].cost > 90 ? '—' : TERR[t].cost}</span><span class="fact">دفاع +${Math.round(TERR[t].def * 100)}%</span></div>
+  return `${head}<div class="facts"><span class="fact">${o >= 0 ? 'أرض ' + esc(ownerName(o)) : 'أرض فاضية'}</span><span class="fact">دفاع +${Math.round(TERR[t].def * 100)}%</span></div>
     ${t === T.WATER ? '' : `<div class="acts"><button class="btn primary" data-sa="found" ${why ? 'disabled' : ''}>🏘️ ابنِ قرية هنا (${fmt(VILLAGE_COST.gold)} ذهب)</button></div>${why ? `<div class="hint">${esc(why)}</div>` : ''}`}`;
 }
 function selAction(a) {
@@ -1770,9 +2124,10 @@ function selAction(a) {
   }
   if (r) { toast(r.msg); afterAction(); }
 }
-function afterAction() { renderTop(); renderSel(); updateMarks(); if (ui.screen) renderScreen(); }
+function afterAction() { checkMission(); updateMarks(); renderTop(); renderSel(); renderMission(); if (ui.screen) renderScreen(); drainEvents(); }
 
 /* ---------- map tap ---------- */
+function ordered(a, r) { toast(r.msg); if (r.ok) { G.flags.moved = true; ui.follow = true; ui.followId = a.id; } afterAction(); }
 function onMapTap(sx, sy) {
   if (!G || ui.screen || ui.sheetOpen) return;
   const hit = pickAt(sx, sy);
@@ -1783,8 +2138,8 @@ function onMapTap(sx, sy) {
       const b = hit.a;
       if (b.id === mine.id) { sel = null; renderSel(); return; }
       if (b.owner === P && !b.caravan) { select({ k: 'army', id: b.id }); return; }
-      if (b.caravan) { const r = Act.follow(mine.id, b.id); toast(r.msg); afterAction(); return; }
-      if (hostile(P, b.owner)) { const r = Act.attack(mine.id, b.id); toast(r.msg); afterAction(); return; }
+      if (b.caravan) { ordered(mine, Act.follow(mine.id, b.id)); return; }
+      if (hostile(P, b.owner)) { ordered(mine, Act.attack(mine.id, b.id)); return; }
       if (b.owner < 5) {
         const K = G.K[b.owner];
         openSheet(`<div class="big-ic">⚔️</div><h2>إعلان حرب؟</h2><p class="sub">هذا جيش ${esc(K.name)} وأنتم في ${relOf(b.owner) === 2 ? 'حلف' : 'سلم'}. الهجوم يعني حربًا معهم وكل جيوشهم.</p>
@@ -1794,12 +2149,11 @@ function onMapTap(sx, sy) {
     }
     if (hit && hit.k === 'settle') {
       const s = hit.s;
-      if (hostile(P, s.owner)) { const r = Act.besiege(mine.id, s.id); toast(r.msg); afterAction(); return; }
-      const r = Act.move(mine.id, s.x, s.y); toast(r.msg); afterAction(); return;
+      if (hostile(P, s.owner)) { ordered(mine, Act.besiege(mine.id, s.id)); return; }
+      ordered(mine, Act.move(mine.id, s.x, s.y)); return;
     }
     const r = Act.move(mine.id, tx, ty);
-    if (!r.ok) toast(r.msg);
-    afterAction();
+    ordered(mine, r);
     return;
   }
   if (hit && hit.k === 'army') select({ k: 'army', id: hit.a.id });
@@ -1809,15 +2163,14 @@ function onMapTap(sx, sy) {
 
 /* ---------- sheets ---------- */
 function openSheet(html) {
-  if (!ui.sheetOpen && G && G.speed > 0) { ui.resume = G.speed; G.speed = 0; }
-  ui.sheetOpen = true; el.modal.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; el.modal.hidden = false;
+  ui.sheetOpen = true; ui.wait = false;
+  el.modal.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; el.modal.hidden = false;
   const f = el.modal.querySelector('button'); if (f) f.focus();
-  renderTop();
+  renderTop(); renderMission();
 }
 function closeSheet() {
-  el.modal.hidden = true; ui.sheetOpen = false; ui.ev = null;
-  if (G && ui.resume) { G.speed = ui.resume; ui.resume = 0; ui.acc = 0; }
-  renderTop(); renderSel(); drainEvents();
+  el.modal.hidden = true; ui.sheetOpen = false; ui.ev = null; BT = null; ui.acc = 0;
+  renderTop(); renderSel(); renderMission(); drainEvents();
 }
 function drainEvents() {
   while (EVQ.length) {
@@ -1825,6 +2178,7 @@ function drainEvents() {
     if (e.type === 'toast') { EVQ.shift(); toast(e.text); continue; }
     if (ui.sheetOpen) return;
     EVQ.shift();
+    if (e.type === 'battle') { if (openBattle(e)) return; continue; }
     if (e.type === 'event') showEvent(e); else if (e.type === 'report') showReport(e); else if (e.type === 'end') showEnd(e);
     return;
   }
@@ -1843,14 +2197,11 @@ function showEnd(e) {
 function showNews() {
   openSheet(`<h2>📰 الأخبار</h2><div class="list">${G.news.slice(0, 40).map(n => `<div class="news-i ${n.k}"><span>${n.ic}</span><div>${esc(n.t)}<div class="nd">اليوم ${n.d}</div></div></div>`).join('') || '<div class="empty">ما فيه أخبار بعد</div>'}</div><div class="row-btns"><button class="btn primary" data-close="1">إغلاق</button></div>`);
 }
-function showTutorial() {
-  openSheet(`<div class="big-ic">🗡️</div><h2>بداية الرحلة</h2><div class="lines">
-    <div>1️⃣ اضغط على جيشك الذهبي في الخريطة ثم على أي مكان ليتحرك.</div>
-    <div>2️⃣ افتح <b>📜 العقود</b> وخذ مهمة: اصطد قطاع الطرق أو رافق قافلة، واكسب ذهب.</div>
-    <div>3️⃣ اضغط أرضًا فاضية (غير ملونة) وابنِ قرية: هذي بداية مملكتك.</div>
-    <div>4️⃣ ابنِ مزارع وأسواق، جنّد جيشًا، وتحالف أو حارب الممالك.</div>
-    <div>5️⃣ لما تقوى ادخل عاصمة مملكة وسوِّ انقلابًا من تبويب 👑 الممالك.</div>
-    <div>🎥 زر الكاميرا يبدّل بين العرض من فوق والعرض المائل. والسرعة من أزرار فوق.</div></div>
+function showIntro() {
+  openSheet(`<div class="big-ic">🗡️</div><h2>أنت قائد مرتزقة</h2><div class="lines">
+    <div>عندك فرقة صغيرة (11 جندي) وشوية ذهب.</div>
+    <div>أول مهمة سهلة: اهزم لصوص قريبين. اتبع <b>السهم ⬇️</b> وحرّك جيشك بالضغط على الخريطة.</div>
+    <div>الوقت يمشي <b>بس وأنت تتحرك</b>، ولما تقف يوقف. خذ راحتك وفكّر.</div></div>
     <div class="row-btns"><button class="btn primary" data-close="1">يلا نبدأ</button></div>`);
 }
 
@@ -1877,10 +2228,11 @@ function openSettle(id) {
   const e = settleEcon(s), used = Object.values(s.b).reduce((a, b) => a + b, 0), slots = SLOTS[s.type];
   const builds = Object.keys(BUILD).map(k => { const B = BUILD[k], why = buildReason(s, k); return `<button class="tile" data-build="${id}:${k}" ${why ? 'disabled' : ''}><span class="ico">${B.ic}</span><span class="tn">${B.name} <span class="num">×${s.b[k]}</span></span><span class="td">${why ? '🔒 ' + why : B.d}</span><span class="tc">💰${fmt(B.gold)} 🪵${B.mat}</span></button>`; }).join('');
   const rec = UT.map(t => { const why = recruitReason(s, t); return `<button class="tile" data-recruit="${id}:${t}" ${why ? 'disabled' : ''}><span class="ico">${UNITS[t].ic}</span><span class="tn">${UNITS[t].name} ×5</span><span class="td">${why ? '🔒 ' + why : 'قوة هجوم ' + UNITS[t].atk}</span><span class="tc">💰${fmt(UNITS[t].cost * 5)}</span></button>`; }).join('');
+  const sgn = v => (Math.round(v) >= 0 ? '+' : '−') + Math.abs(Math.round(v));
   openSheet(`<div class="big-ic">${TYPE_IC[s.type]}</div><h2>${esc(s.name)}</h2>
     <div class="facts" style="justify-content:center"><span class="fact">${TYPE_AR[s.type]}</span><span class="fact">👥 ${Math.floor(s.pop)}/${popCap(s)}</span><span class="fact">🏗️ ${used}/${slots}</span></div>
     <div><div class="small muted">الصحة ${Math.round(s.health)}%</div>${bar(s.health, s.health < 45 ? 'bad' : '')}</div>
-    <div class="facts" style="justify-content:center"><span class="fact">💰 ${rateTxt(e.gold).replace(/<\/?small[^>]*>/g, '')}</span><span class="fact">🌾 ${rateTxt(e.food - e.eat).replace(/<\/?small[^>]*>/g, '')}</span><span class="fact">🪵 ${rateTxt(e.mat).replace(/<\/?small[^>]*>/g, '')}</span><span class="fact">حامية ${unitsTxt(s.gar)}</span></div>
+    <div class="facts" style="justify-content:center"><span class="fact">💰 <span class="num">${sgn(e.gold)}</span></span><span class="fact">🌾 <span class="num">${sgn(e.food - e.eat)}</span></span><span class="fact">🪵 <span class="num">${sgn(e.mat)}</span></span><span class="fact">حامية ${unitsTxt(s.gar)}</span></div>
     <h3>🏗️ البناء</h3><div class="tiles">${builds}</div>
     <h3>⚔️ التجنيد <span class="small muted">(الحامية ${uTot(s.gar)}/${Act.garCap(s)})</span></h3><div class="tiles">${rec}</div>
     <div class="row-btns"><button class="btn primary" data-formarmy="${id}" ${uTot(s.gar) < 3 ? 'disabled' : ''}>شكّل جيشًا من الحامية</button><button class="btn" data-close="1">إغلاق</button></div>`);
@@ -1889,9 +2241,9 @@ function openSettle(id) {
 /* ---------- full-screen panels ---------- */
 function openScreen(name) {
   if (ui.screen === name) { closeScreen(); return; }
-  ui.screen = name; el.screen.hidden = false; renderScreen(); renderSel(); renderTop();
+  ui.screen = name; ui.wait = false; el.screen.hidden = false; renderScreen(); renderSel(); renderTop(); renderMission(); updateMarks();
 }
-function closeScreen() { ui.screen = null; el.screen.hidden = true; renderSel(); renderTop(); }
+function closeScreen() { ui.screen = null; el.screen.hidden = true; renderSel(); renderTop(); renderMission(); updateMarks(); }
 function renderScreen() {
   if (!ui.screen || !G) return;
   const scroll = el.screen.scrollTop;
@@ -1903,6 +2255,7 @@ function screenTowns() {
   const cards = mine.map(s => { const e = settleEcon(s); return `<div class="card"><div class="card-h"><span class="big">${TYPE_IC[s.type]}</span><div><b>${esc(s.name)}</b><span class="muted small">${TYPE_AR[s.type]} · 👥 ${Math.floor(s.pop)} · حامية ${uTot(s.gar)}</span></div><button class="btn primary" data-opensettle="${s.id}">افتح</button></div>
     ${bar(s.health, s.health < 45 ? 'bad' : '')}<div class="facts"><span class="fact">💰 <span class="num">${e.gold >= 0 ? '+' : ''}${Math.round(e.gold)}</span></span><span class="fact">🌾 <span class="num">${Math.round(e.food - e.eat) >= 0 ? '+' : ''}${Math.round(e.food - e.eat)}</span></span>${s.siege ? '<span class="fact minus">🔥 محاصرة</span>' : ''}<span class="fact">🏗️ ${Object.values(s.b).reduce((a, b) => a + b, 0)}/${SLOTS[s.type]}</span></div></div>`; }).join('');
   return `<div class="sec-h"><h2>🏰 مدني</h2><span class="muted small">${mine.length} مستوطنة</span></div>
+    <div class="hint">هنا تدير مدنك: افتح مدينة وابنِ فيها (مزارع، أسواق، ثكنات) وجنّد جنودها.</div>
     <div class="facts"><span class="fact">💰 ${rateTxt(inc.gold)} يوميًا</span><span class="fact">🌾 ${rateTxt(inc.food)}</span><span class="fact">🪵 ${rateTxt(inc.mat)}</span><span class="fact">👥 ${fmt(mine.reduce((n, s) => n + s.pop, 0))}</span></div>
     ${cards || '<div class="empty">🏕️ ما عندك مدن بعد.<br>اضغط على أرض فاضية في الخريطة (غير ملونة) وقرّب جيشك منها، ثم ابنِ قرية بـ' + fmt(VILLAGE_COST.gold) + ' ذهب.</div>'}`;
 }
@@ -1910,7 +2263,7 @@ function screenArmies() {
   const mine = armiesOf(P).filter(a => !a.caravan);
   const cards = mine.map(a => { const here = settleAt(a.x, a.y); return `<div class="card"><div class="card-h"><span class="big">⚔️</span><div><b>${esc(a.name)}</b><span class="muted small">${esc(a.leader)} · ${here ? 'في ' + esc(here.name) : 'في الميدان'}</span></div><button class="btn primary" data-showarmy="${a.id}">📍 أرِني</button></div>
     <div class="facts"><span class="fact">${unitsTxt(a.u)}</span><span class="fact">💪 ${strength(a.u)}</span><span class="fact">${a.path.length ? 'في الطريق' : 'واقف'}</span></div>${bar(a.morale, a.morale < 40 ? 'bad' : a.morale < 65 ? 'warn' : '')}<div class="small muted">المعنويات ${Math.round(a.morale)}% · رواتب ${uUpkeep(a.u).toFixed(1)}/يوم</div></div>`; }).join('');
-  return `<div class="sec-h"><h2>⚔️ جيوشي</h2><span class="muted small">إجمالي ${myTotalUnits()} جندي</span></div>${cards || '<div class="empty">ما عندك جيوش. جنّد في مدينة فيها ثكنة ثم شكّل جيشًا.</div>'}`;
+  return `<div class="sec-h"><h2>⚔️ جيوشي</h2><span class="muted small">إجمالي ${myTotalUnits()} جندي</span></div><div class="hint">كل جيوشك هنا. اضغط "أرِني" لتروح لجيش في الخريطة.</div>${cards || '<div class="empty">ما عندك جيوش. جنّد في مدينة فيها ثكنة ثم شكّل جيشًا.</div>'}`;
 }
 function screenRealms() {
   const cards = G.K.map(K => {
@@ -1933,14 +2286,13 @@ function screenRealms() {
   }).join('');
   const myS = settlesOf(P).length, all = G.S.filter(s => !s.dead && s.type !== 'camp').length;
   return `<div class="sec-h"><h2>👑 الممالك</h2><span class="muted small">لفوزك: ${Math.ceil(all * 0.6)} مدينة (عندك ${myS} من ${all})</span></div>
-    ${bar(myS / Math.max(1, all * 0.6) * 100)}${cards}`;
+    <div class="hint">خمس ممالك. تحالف معها أو حاربها، أو اشترِ نبلاءها وانقلب على ملكها.</div>${bar(myS / Math.max(1, all * 0.6) * 100)}${cards}`;
 }
 function contractCard(c, active) {
   const K = G.K[c.k];
   const left = active ? c.due - G.day : c.exp - G.day;
   let prog = '';
   if (active && c.type === 'war') prog = `<div class="small">الجيوش المهزومة: <b>${c.count || 0}/${c.need}</b></div>`;
-  const loc = c.type === 'hunt' ? (active ? armyById(c.aid) : null) : null;
   return `<div class="card ${active ? 'hero' : ''}"><div class="card-h"><span class="big">${c.type === 'hunt' ? '🎯' : c.type === 'escort' ? '📦' : '⚔️'}</span><div><b>${esc(c.title)}</b><span class="muted small">${esc(K.name)}</span></div><span class="chip">${left} يوم</span></div>
     <div class="small">${esc(c.desc)}</div>${prog}
     <div class="facts"><span class="fact">💰 ${fmt(c.reward)}</span><span class="fact">⭐ ثقة +${c.favor}</span></div>
@@ -1950,6 +2302,7 @@ function screenContracts() {
   const act = G.active.map(c => contractCard(c, true)).join('');
   const off = G.offers.slice().sort((a, b) => a.k - b.k).map(c => contractCard(c, false)).join('');
   return `<div class="sec-h"><h2>📜 العقود</h2><span class="muted small">${G.active.length}/3 نشطة</span></div>
+    <div class="hint">العقود مهام من الملوك مقابل ذهب وثقة. اختر واحدًا واضغط "قبول العقد"، وبعدها اتبع العلامة على الخريطة.</div>
     ${act ? `<h3>نشطة</h3>${act}` : ''}<h3>عروض الممالك</h3>${off || '<div class="empty">ما فيه عروض الحين. ارجع بعد كم يوم.</div>'}`;
 }
 
@@ -1957,30 +2310,35 @@ function screenContracts() {
 function onDocClick(e) {
   const t = e.target.closest('button'); if (!t) return;
   const d = t.dataset;
+  if (d.bord) return battleOrder(d.bord);
+  if (d.bauto) return battleAuto();
+  if (d.bend) { closeSheet(); afterAction(); return; }
   if (d.close) return closeSheet();
+  if (d.mgo) { const tg = missionTarget(); if (tg) { ui.follow = false; centerOn(tg.x, tg.y, Math.max(cam.s, 13)); } return; }
   if (d.ev !== undefined && ui.ev) { const ev = ui.ev; closeSheetKeep(); ev.opts[+d.ev].run(); afterAction(); closeSheetFinish(); return; }
   if (d.newgame) { clearSave(); closeSheet(); showStart(); return; }
-  if (d.war) { const [k, id] = d.war.split(':').map(Number); const m = sel && sel.k === 'army' ? myArmy(sel.id) : null; Act.war(k); closeSheet(); if (m) { const r = Act.attack(m.id, id); toast(r.msg); } afterAction(); return; }
+  if (d.war) { const [k, id] = d.war.split(':').map(Number); const m = sel && sel.k === 'army' ? myArmy(sel.id) : null; Act.war(k); closeSheet(); if (m) { ordered(m, Act.attack(m.id, id)); } else afterAction(); return; }
+  if (d.vol) { const [id, k] = d.vol.split(':'); const r = Act.volunteers(+id, k); toast(r.msg); afterAction(); return; }
   if (d.build) { const [id, k] = d.build.split(':'); const r = Act.build(+id, k); toast(r.msg); afterAction(); if (ui.sheetOpen) openSettle(+id); return; }
   if (d.recruit) { const [id, k] = d.recruit.split(':'); const r = Act.recruit(+id, k, 5); toast(r.msg); afterAction(); if (ui.sheetOpen) openSettle(+id); return; }
   if (d.formarmy) { const r = Act.formArmy(+d.formarmy); toast(r.msg); if (r.ok) { const a = G.A[G.A.length - 1]; sel = { k: 'army', id: a.id }; closeSheet(); centerOn(a.x, a.y); closeScreen(); } afterAction(); return; }
   if (d.opensettle) return openSettle(+d.opensettle);
-  if (d.showarmy) { const a = armyById(+d.showarmy); if (a) { closeScreen(); sel = { k: 'army', id: a.id }; centerOn(a.x, a.y, Math.max(cam.s, 14)); renderSel(); } return; }
-  if (d.showcap) { const K = G.K[+d.showcap], c = G.S[K.capital]; closeScreen(); centerOn(c.x, c.y, Math.max(cam.s, 14)); sel = { k: 'settle', id: c.id }; renderSel(); return; }
-  if (d.dip) { const [act, k] = d.dip.split(':'); const r = Act[act === 'war' ? 'war' : act === 'peace' ? 'peace' : act === 'ally' ? 'ally' : act === 'unally' ? 'unally' : act === 'gift' ? 'gift' : act === 'bribe' ? 'bribe' : 'coup'](+k); toast(r.msg); afterAction(); drainEvents(); return; }
+  if (d.showarmy) { const a = armyById(+d.showarmy); if (a) { closeScreen(); sel = { k: 'army', id: a.id }; ui.follow = false; centerOn(a.x, a.y, Math.max(cam.s, 14)); renderSel(); } return; }
+  if (d.showcap) { const K = G.K[+d.showcap], c = G.S[K.capital]; closeScreen(); ui.follow = false; centerOn(c.x, c.y, Math.max(cam.s, 14)); sel = { k: 'settle', id: c.id }; renderSel(); return; }
+  if (d.dip) { const [act, k] = d.dip.split(':'); const r = Act[act](+k); toast(r.msg); afterAction(); return; }
   if (d.caccept) { const r = acceptContract(+d.caccept); toast(r.msg); afterAction(); return; }
   if (d.cabandon) { const r = Act.abandon(+d.cabandon); toast(r.msg); afterAction(); return; }
-  if (d.cshow) { const c = G.active.find(x => x.id === +d.cshow); if (!c) return; let p = null; if (c.type === 'hunt') p = armyById(c.aid); if (c.type === 'escort') p = armyById(c.cid); if (c.type === 'war') p = G.A.find(a => a.owner === c.x); if (p) { closeScreen(); centerOn(p.x, p.y, Math.max(cam.s, 12)); } return; }
-  if (d.cspot) { const c = G.offers.find(x => x.id === +d.cspot); if (c && c.spot) { closeScreen(); centerOn(c.spot[0], c.spot[1], Math.max(cam.s, 12)); } return; }
+  if (d.cshow) { const c = G.active.find(x => x.id === +d.cshow); if (!c) return; let p = null; if (c.type === 'hunt') p = armyById(c.aid); if (c.type === 'escort') p = armyById(c.cid); if (c.type === 'war') p = G.A.find(a => a.owner === c.x); if (p) { closeScreen(); ui.follow = false; centerOn(p.x, p.y, Math.max(cam.s, 12)); } return; }
+  if (d.cspot) { const c = G.offers.find(x => x.id === +d.cspot); if (c && c.spot) { closeScreen(); ui.follow = false; centerOn(c.spot[0], c.spot[1], Math.max(cam.s, 12)); } return; }
 }
 // events must apply before the sheet closes (they may queue new popups), so split the close in two steps
 function closeSheetKeep() { el.modal.hidden = true; ui.sheetOpen = false; }
-function closeSheetFinish() { ui.ev = null; if (G && ui.resume) { G.speed = ui.resume; ui.resume = 0; ui.acc = 0; } renderTop(); renderSel(); drainEvents(); }
+function closeSheetFinish() { ui.ev = null; ui.acc = 0; renderTop(); renderSel(); renderMission(); drainEvents(); }
 
 /* ---------- game flow ---------- */
 function runDay() {
-  dayStep();
-  updateMarks(); renderTop(); renderSel();
+  dayStep(); checkMission();
+  updateMarks(); renderTop(); renderSel(); renderMission();
   if (ui.screen) renderScreen();
   drainEvents();
   if (G.day % 5 === 0) saveGame();
@@ -1988,47 +2346,60 @@ function runDay() {
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(250, now - (ui.last || now)); ui.last = now;
-  if (G && ui.started && G.speed > 0 && !ui.sheetOpen) {
-    ui.acc += dt;
-    const ms = DAYMS[G.speed]; let n = 0;
-    while (ui.acc >= ms && n++ < 3) { ui.acc -= ms; runDay(); if (!G || G.speed === 0 || ui.sheetOpen) break; }
+  if (G && ui.started) {
+    if (timeRunning()) {
+      ui.acc += dt;
+      const ms = DAYMS[ui.speed]; let n = 0;
+      while (ui.acc >= ms && n++ < 3) { ui.acc -= ms; runDay(); if (!G || !timeRunning()) break; }
+    } else ui.acc = 0;
+    if (ui.follow) {
+      const a = armyById(ui.followId);
+      if (a && a.path.length) { cam.x += (a.rx + 0.5 - cam.x) * 0.1; cam.y += (a.ry + 0.5 - cam.y) * 0.1; clampCam(); }
+    }
+    draw(now);
   }
-  if (G && ui.started) draw(now);
 }
 function begin(first) {
-  ui.started = true; ui.screen = null; ui.resume = 0; ui.sheetOpen = false; ui.acc = 0;
+  ui.started = true; ui.screen = null; ui.sheetOpen = false; ui.acc = 0; ui.wait = false; ui.speed = 2; ui.follow = false; ui.mOpen = true;
   $('#start').hidden = true; el.modal.hidden = true; el.screen.hidden = true; $('#app').hidden = false;
-  EVQ.length = 0; G.speed = 0;
+  EVQ.length = 0; G.interactive = true; G.flags = G.flags || {};
+  if (G.mission === undefined) G.mission = 0;
+  for (const n of ['towns', 'armies', 'realms']) ui.unl[n] = isUnlocked(n);
   requestAnimationFrame(() => {
     resizeCanvas();
-    const me = armiesOf(P).filter(a => !a.caravan)[0] || armiesOf(P)[0];
-    if (me) { centerOn(me.x, me.y, 15); sel = { k: 'army', id: me.id }; } else { const s = settlesOf(P)[0]; if (s) centerOn(s.x, s.y, 14); sel = null; }
-    updateMarks(); renderTop(); renderSel();
-    if (first) showTutorial(); else toast('تابعت رحلتك. اضغط ▶ للمتابعة');
+    const me = mainArmy() || armiesOf(P)[0];
+    if (me) { centerOn(me.x, me.y, 16); sel = { k: 'army', id: me.id }; } else { const s = settlesOf(P)[0]; if (s) centerOn(s.x, s.y, 14); sel = null; }
+    updateMarks(); renderTop(); renderSel(); renderMission();
+    if (first) showIntro(); else toast('تابعت رحلتك. حرّك جيشك أو اضغط ⏳ للانتظار');
   });
 }
 function showStart() { ui.started = false; $('#app').hidden = true; $('#start').hidden = false; $('#btnCont').hidden = !hasSave(); }
 function startNew() {
   const name = $('#pname').value.trim() || 'القائد', seed = parseInt($('#pseed').value, 10);
-  sel = null; newGame(name, isFinite(seed) && seed > 0 ? seed : undefined); G.dirty = true; terr = null;
+  sel = null; newGame(name, isFinite(seed) && seed > 0 ? seed : undefined); G.dirty = true; terr = null; ui.unl = {};
   begin(true);
 }
 
 function initUI() {
   el.date = $('#date'); el.res = $('#res'); el.selbar = $('#selbar'); el.screen = $('#screen'); el.modal = $('#modal'); el.toast = $('#toast'); el.bTilt = $('#bTilt');
+  el.mission = $('#mission'); el.bWait = $('#bWait'); el.bSpeed = $('#bSpeed');
   cv = $('#map'); ctx = cv.getContext('2d');
   setupInput(onMapTap);
+  onUserPan = () => { ui.follow = false; };
   window.addEventListener('resize', resizeCanvas);
   document.addEventListener('click', onDocClick);
   el.selbar.addEventListener('click', e => { const b = e.target.closest('[data-sa]'); if (b && !b.disabled) selAction(b.dataset.sa); });
-  document.querySelectorAll('#speed button').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.sp)));
+  el.mission.addEventListener('click', e => { if (e.target.closest('[data-mgo]')) return; ui.mOpen = !ui.mOpen; renderMission(); });
+  el.bWait.addEventListener('click', () => { if (!G || !ui.started || ui.sheetOpen) return; ui.wait = !ui.wait; if (ui.wait) closeScreen(); renderTop(); });
+  el.bSpeed.addEventListener('click', () => { ui.speed = ui.speed % 3 + 1; renderTop(); });
   document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => { if (!G || !ui.started) return; if (b.dataset.nav === 'map') closeScreen(); else openScreen(b.dataset.nav); }));
   $('#btnNews').addEventListener('click', () => { if (G && ui.started && !ui.sheetOpen) showNews(); });
   $('#bIn').addEventListener('click', () => { cam.s *= 1.3; clampCam(); });
   $('#bOut').addEventListener('click', () => { cam.s /= 1.3; clampCam(); });
   $('#bTilt').addEventListener('click', () => { cam.tilt = !cam.tilt; renderTop(); });
   $('#bCenter').addEventListener('click', () => {
-    const a = sel && sel.k === 'army' ? armyById(sel.id) : armiesOf(P).filter(x => !x.caravan)[0];
+    ui.follow = false;
+    const a = sel && sel.k === 'army' ? armyById(sel.id) : mainArmy();
     const s = sel && sel.k === 'settle' ? G.S[sel.id] : null;
     const t = a || s || settlesOf(P)[0]; if (t) centerOn(t.x, t.y);
   });
@@ -2036,16 +2407,16 @@ function initUI() {
   $('#btnCont').addEventListener('click', () => { if (loadGame()) { terr = null; begin(false); } });
   document.addEventListener('keydown', e => {
     if (!G || !ui.started) return;
-    if (e.key === ' ' && !ui.sheetOpen) { e.preventDefault(); setSpeed(G.speed ? 0 : 1); }
-    if (e.key === 'Escape') { if (ui.sheetOpen) closeSheet(); else if (ui.screen) closeScreen(); else { sel = null; renderSel(); } }
+    if (e.key === ' ' && !ui.sheetOpen) { e.preventDefault(); ui.wait = !ui.wait; renderTop(); }
+    if (e.key === 'Escape') { if (ui.sheetOpen) { if (!(BT && !BT.res)) closeSheet(); } else if (ui.screen) closeScreen(); else { sel = null; renderSel(); } }
   });
   window.addEventListener('pagehide', () => { if (G && ui.started) saveGame(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && G && ui.started) { saveGame(); if (G.speed > 0 && !ui.sheetOpen) setSpeed(0); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && G && ui.started) { saveGame(); ui.wait = false; renderTop(); } });
   showStart();
   requestAnimationFrame(frame);
 }
 initUI();
-window.__throne = { get G() { return G; }, dayStep, Act, EVQ, cam, runDay, select: o => { sel = o; renderSel(); } };
+window.__throne = { get G() { return G; }, proj, dayStep, Act, EVQ, cam, runDay, checkMission, MISSIONS, ui, select: o => { sel = o; renderSel(); } };
 
 })();
 </script>

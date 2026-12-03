@@ -48,6 +48,21 @@ h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
 .speed { display: flex; gap: 4px; }
 .speed button { width: 36px; height: 36px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface-2); cursor: pointer; font-size: .95rem; }
 .speed button.on { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); }
+.speed button.txt { width: auto; padding: 0 12px; font-weight: 700; font-size: .85rem; }
+#mission { position: absolute; top: 10px; right: max(10px, env(safe-area-inset-right, 0px)); left: 64px; background: var(--surface); border: 2px solid var(--brass); border-radius: 16px; padding: 8px 10px; box-shadow: 0 6px 18px rgba(0,0,0,.35); cursor: pointer; display: grid; gap: 3px; }
+.m-h { display: flex; align-items: center; gap: 8px; }
+.m-h .mi { font-size: 1.5rem; line-height: 1; }
+.m-h b { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; flex: 1; line-height: 1.2; min-width: 0; }
+.m-d { font-size: .84rem; color: var(--muted); }
+.m-go { border: 0; background: var(--brass); color: var(--brass-ink); border-radius: 10px; padding: 3px 10px; font-weight: 700; font-size: .8rem; cursor: pointer; white-space: nowrap; }
+#nav button.hl { background: color-mix(in srgb, var(--brass) 32%, transparent); animation: navpulse 1.1s ease-in-out infinite; color: var(--ink); }
+#nav button.fresh { background: color-mix(in srgb, var(--good) 30%, transparent); animation: navpulse 1.1s ease-in-out infinite; }
+@keyframes navpulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brass) 55%, transparent); } }
+.bsides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bside { display: grid; gap: 3px; min-width: 0; }
+.orders { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ord { display: grid; text-align: right; gap: 1px; white-space: normal; padding: 8px 10px; }
+.ord small { font-weight: 500; color: var(--muted); font-size: .72rem; }
 .row2 { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: .92rem; }
 .res { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
 .res small { font-weight: 500; font-size: .75rem; }
@@ -73,8 +88,8 @@ h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
 .hint { font-size: .82rem; color: var(--muted); }
 
 /* nav */
-#nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; background: var(--surface); border-top: 2px solid var(--line); padding-block: 6px; }
-#nav button { border: 0; background: transparent; display: grid; justify-items: center; gap: 0; padding: 4px 0; cursor: pointer; font-size: .74rem; font-weight: 700; color: var(--muted); border-radius: 12px; position: relative; }
+#nav { display: flex; gap: 4px; background: var(--surface); border-top: 2px solid var(--line); padding-block: 6px; }
+#nav button { flex: 1; min-width: 0; border: 0; background: transparent; display: grid; justify-items: center; gap: 0; padding: 4px 0; cursor: pointer; font-size: .74rem; font-weight: 700; color: var(--muted); border-radius: 12px; position: relative; }
 #nav button .ni { font-size: 1.4rem; line-height: 1.3; }
 #nav button.on { color: var(--ink); background: color-mix(in srgb, var(--brass) 22%, transparent); }
 #nav .bd { position: absolute; top: 0; right: 22%; min-width: 18px; height: 18px; border-radius: 999px; background: var(--bad); color: #fff; font-size: .7rem; display: grid; place-items: center; padding: 0 4px; }
@@ -126,7 +141,7 @@ h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
 input[type="text"] { font: inherit; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); width: 100%; user-select: text; -webkit-user-select: text; }
 label.lb { font-weight: 700; display: grid; gap: 6px; }
 .toast { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(90px + env(safe-area-inset-bottom, 0px)); background: #101a2e; color: #fff; padding: 9px 16px; border-radius: 14px; font-weight: 600; max-width: calc(100% - 32px); text-align: center; border: 1px solid rgba(255,255,255,.2); pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sheet, #nav button.hl, #nav button.fresh { animation: none; } }
 </style>
 
 <div id="app" hidden>
@@ -134,9 +149,7 @@ label.lb { font-weight: 700; display: grid; gap: 6px; }
     <div class="row1">
       <button class="ib" id="btnNews" aria-label="الأخبار">📰</button>
       <div id="date"></div>
-      <div class="speed" id="speed">
-        <button data-sp="0" aria-label="إيقاف">⏸</button><button data-sp="1" aria-label="عادي">▶</button><button data-sp="2" aria-label="سريع">⏩</button><button data-sp="3" aria-label="أسرع">⏭</button>
-      </div>
+      <div class="speed"><button id="bWait" class="txt" aria-label="انتظر">⏳ انتظر</button><button id="bSpeed" class="txt" aria-label="السرعة">×2</button></div>
     </div>
     <div class="row2" id="res"></div>
   </header>
@@ -146,6 +159,7 @@ label.lb { font-weight: 700; display: grid; gap: 6px; }
       <button id="bIn" aria-label="تكبير">＋</button><button id="bOut" aria-label="تصغير">－</button>
       <button id="bTilt" aria-label="عرض مائل">🎥</button><button id="bCenter" aria-label="مركز">🎯</button>
     </div>
+    <div id="mission" hidden></div>
     <div id="selbar" hidden></div>
     <section id="screen" class="pad" hidden></section>
   </div>

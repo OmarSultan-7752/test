@@ -159,7 +159,7 @@ function findPath(x0, y0, x1, y1) {
 }
 
 /* ---------- territory ---------- */
-const TER_R = { city: 9, town: 6.5, village: 4.5, camp: 0 };
+const TER_R = { city: 7, town: 5, village: 3.6, camp: 0 };
 function computeOwner() {
   const own = new Int8Array(W * H).fill(-1);
   const sets = G.S.filter(s => !s.dead && s.type !== 'camp');
@@ -215,11 +215,11 @@ function placeWorld() {
       for (let tries = 0; tries < 80 && !spot; tries++) {
         const c = pick(land);
         const dcap = eucl(c[0], c[1], cap.x, cap.y);
-        if (dcap < 6 || dcap > 15) continue;
+        if (dcap < 5 || dcap > 11) continue;
         // belongs closest to its own capital
         const nearest = caps.reduce((bi, p, i) => eucl(c[0], c[1], p[0], p[1]) < eucl(c[0], c[1], caps[bi][0], caps[bi][1]) ? i : bi, 0);
         if (nearest !== k) continue;
-        if (!farFromSettles(c[0], c[1], 5.5)) continue;
+        if (!farFromSettles(c[0], c[1], 4.5)) continue;
         spot = c;
       }
       if (spot) mkSettle(k, type, spot[0], spot[1]);
@@ -231,10 +231,10 @@ function placeWorld() {
     if (towns.length) { const t = pick(towns); mkArmy(k, t.x, t.y, { inf: ri(10, 14), arc: ri(5, 8), cav: ri(2, 4) }); }
   }
   // bandit camps
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     for (let tries = 0; tries < 200; tries++) {
       const c = pick(land);
-      if (!farFromSettles(c[0], c[1], 9)) continue;
+      if (!farFromSettles(c[0], c[1], 7)) continue;
       const camp = mkSettle(BAND, 'camp', c[0], c[1], 'معسكر ' + pick(['الذئب', 'الأفعى', 'الصقر الأسود', 'الغراب', 'الظلال', 'الصحراء']));
       camp.loot = ri(300, 900);
       break;

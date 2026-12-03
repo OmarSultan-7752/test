@@ -71,6 +71,13 @@ function newGame(pname, seed) {
   start = start || [cap.x + 1, cap.y + 1];
   const pa = mkArmy(P, start[0], start[1], { inf: 7, arc: 3, cav: 1 }, 'القائد ' + G.pname);
   pa.name = 'فرقة المرتزقة'; pa.lead = 3;
+  G.interactive = false; G.mission = 0; G.tut = null;
+  for (let tries = 0; tries < 300 && !G.tut; tries++) {
+    const x = start[0] + ri(-9, 9), y = start[1] + ri(-9, 9), d = eucl(x, y, start[0], start[1]);
+    if (d < 6 || d > 9.5 || !isLand(x, y) || tAt(x, y) === T.MOUNT || tAt(x, y) === T.HILL || settleAt(x, y) || ownerAt(x, y) >= 0 && false) continue;
+    if (!findPath(start[0], start[1], x, y)) continue;
+    const tb = mkArmy(BAND, x, y, { inf: 4, arc: 2, cav: 0 }); tb.noAI = true; tb.name = 'لصوص الطريق'; tb.lead = 1; G.tut = { aid: tb.id };
+  }
   genContracts();
   news(`بدأت رحلتك من قرب ${G.S[G.K[k0].capital].name}. عندك فرقة صغيرة وذهب قليل، وطموحك كبير.`, '🗡️');
   return G;
@@ -101,6 +108,7 @@ function economy() {
       s.mor = Math.min(70, s.mor + 2);
     }
     if (s.pop > cap) s.pop -= (s.pop - cap) * 0.02;
+    if (s.volTaken > 0 && G.day % 4 === 0) s.volTaken--;
     const target = 72 + s.b.clinic * 9 - (R && R.food <= 0 ? 25 : 0);
     s.health += clamp(target - s.health, -1.5, 1.5);
     if (s.health < 35) s.pop -= s.pop * 0.012;
@@ -152,36 +160,66 @@ function clash(A, B) {
 const sumLost = (before, u) => ({ inf: before.inf - u.inf, arc: before.arc - u.arc, cav: before.cav - u.cav });
 const lostTxt = l => UT.filter(t => l[t] > 0).map(t => UNITS[t].ic + l[t]).join(' ') || 'لا شي';
 
-function battleArmies(a, b) {
+const NEUTRAL = { dmg: 1, take: 1 };
+function battleSetup(a, b) {
   G.stats.battles++;
   const terA = TERR[tAt(a.x, a.y)].def, terB = TERR[tAt(b.x, b.y)].def;
-  const A = { u: a.u, m: a.morale, lead: a.lead, defB: a.path.length ? 0 : terA };
-  const B = { u: b.u, m: b.morale, lead: b.lead, defB: b.path.length ? 0 : terB };
-  const bA = uCopy(a.u), bB = uCopy(b.u);
-  for (let r = 0; r < 2 && uTot(a.u) > 0 && uTot(b.u) > 0; r++) clash(A, B);
-  a.morale = A.m; b.morale = B.m;
-  const lA = sumLost(bA, a.u), lB = sumLost(bB, b.u);
+  return {
+    a, b, bA: uCopy(a.u), bB: uCopy(b.u),
+    A: { u: a.u, m: a.morale, lead: a.lead, defB: a.path.length ? 0 : terA },
+    B: { u: b.u, m: b.morale, lead: b.lead, defB: b.path.length ? 0 : terB },
+  };
+}
+function clashMod(A, B, mA, mB) {
+  const dA = dmgOf(A, B) * mA.dmg, dB = dmgOf(B, A) * mB.dmg;
+  const fB = Math.min(0.8, dA / hpOf(B) * mB.take), fA = Math.min(0.8, dB / hpOf(A) * mA.take);
+  applyLoss(B.u, fB); applyLoss(A.u, fA);
+  A.m = clamp(A.m - 5 - 45 * fA + (fB > fA ? 6 : 0), 0, 100);
+  B.m = clamp(B.m - 5 - 45 * fB + (fA > fB ? 6 : 0), 0, 100);
+}
+function battleBroke(st) {
+  const dA = uTot(st.a.u) <= 0, dB = uTot(st.b.u) <= 0;
+  return {
+    brA: dA || st.A.m < 25 || uTot(st.a.u) < uTot(st.bA) * 0.25,
+    brB: dB || st.B.m < 25 || uTot(st.b.u) < uTot(st.bB) * 0.25,
+  };
+}
+function battleFinish(st, interactive) {
+  const { a, b } = st;
+  a.morale = st.A.m; b.morale = st.B.m;
+  const lA = sumLost(st.bA, a.u), lB = sumLost(st.bB, b.u);
   const deadA = uTot(a.u) <= 0, deadB = uTot(b.u) <= 0;
-  const brokeA = !deadA && (a.morale < 25 || uTot(a.u) < (uTot(bA)) * 0.25), brokeB = !deadB && (b.morale < 25 || uTot(b.u) < (uTot(bB)) * 0.25);
+  const brokeA = !deadA && (a.morale < 25 || uTot(a.u) < uTot(st.bA) * 0.25), brokeB = !deadB && (b.morale < 25 || uTot(b.u) < uTot(st.bB) * 0.25);
   let winner = null, loser = null;
   if (deadA || (brokeA && !brokeB)) { winner = b; loser = a; } else if (deadB || (brokeB && !brokeA)) { winner = a; loser = b; }
-  const killsA = uTot(bB) - uTot(b.u), killsB = uTot(bA) - uTot(a.u);
+  const killsA = uTot(st.bB) - uTot(b.u), killsB = uTot(st.bA) - uTot(a.u);
   G.stats.kills += (a.owner === P ? killsA : 0) + (b.owner === P ? killsB : 0);
   if (deadA) a.dead = true; if (deadB) b.dead = true;
+  let gold = 0;
   if (winner) {
     winner.morale = Math.min(100, winner.morale + 10); winner.lead = Math.min(8, winner.lead + (RNG() < 0.15 ? 1 : 0));
     const kills = loser === a ? killsA : killsB;
-    if (winner.owner <= 5) G.R[winner.owner].gold += kills * 8;
+    gold = kills * 8;
+    if (winner.owner <= 5) G.R[winner.owner].gold += gold;
     if (!loser.dead) retreat(loser);
     onDefeat(winner, loser);
   } else { a.morale = Math.max(a.morale, 20); b.morale = Math.max(b.morale, 20); }
-  if (a.owner === P || b.owner === P) {
-    const me = a.owner === P ? a : b, foe = me === a ? b : a, lm = me === a ? lA : lB, lf = me === a ? lB : lA;
+  const me = a.owner === P ? a : b.owner === P ? b : null;
+  const res = { winner, loser, lA, lB, gold, me };
+  if (me) {
+    const foe = me === a ? b : a, lm = me === a ? lA : lB, lf = me === a ? lB : lA;
     const won = winner === me, lost = loser === me;
     if (won) G.stats.won++; if (lost) G.stats.lost++;
-    EVQ.push({ type: 'report', ic: won ? '🏆' : lost ? '💀' : '⚔️', title: won ? 'انتصرت في المعركة!' : lost ? 'خسرت المعركة' : 'معركة غير حاسمة',
+    res.won = won; res.lost = lost; res.lm = lm; res.lf = lf; res.foe = foe;
+    if (!interactive) EVQ.push({ type: 'report', ic: won ? '🏆' : lost ? '💀' : '⚔️', title: won ? 'انتصرت في المعركة!' : lost ? 'خسرت المعركة' : 'معركة غير حاسمة',
       lines: [`ضد ${foe.name} (${ownerName(foe.owner)})`, `خسائرك: ${lostTxt(lm)}`, `خسائر العدو: ${lostTxt(lf)}`, `بقي لك ${uTot(me.u)} جندي ومعنوياتك ${Math.round(me.morale)}%`], win: won });
   }
+  return res;
+}
+function battleArmies(a, b) {
+  const st = battleSetup(a, b);
+  for (let r = 0; r < 2 && uTot(a.u) > 0 && uTot(b.u) > 0; r++) clashMod(st.A, st.B, NEUTRAL, NEUTRAL);
+  return battleFinish(st, false);
 }
 function retreat(a) {
   a.tgt = null; a.mp = 0; a.morale = Math.max(a.morale, 35);
@@ -243,6 +281,7 @@ function raid(a, s) {
 }
 function destroyCamp(s, a) {
   s.dead = true; G.stats.captured++;
+  if (a.owner === P) G.flags.camps = (G.flags.camps || 0) + 1;
   const gold = s.loot + 200;
   if (a.owner <= 5) G.R[a.owner].gold += gold;
   if (a.owner === P) { news(`دمّرت ${s.name} وغنمت ${fmt(gold)} ذهب`, '🏆', 'good'); EVQ.push({ type: 'report', ic: '🏴‍☠️', title: 'سقط معسكر قطاع الطرق', lines: [s.name, `الغنائم: ${fmt(gold)} ذهب`], win: true }); }
@@ -350,6 +389,8 @@ function combatPhase() {
     if (!foe) continue;
     // bandits avoid clearly stronger armies, and nobody picks fights with a caravan unless bandit
     if (a.owner === BAND && strength(a.u) < 0.6 * strength(foe.u) && !foe.caravan) { retreat(a); continue; }
+    const me = a.owner === P && !a.caravan ? a : foe.owner === P && !foe.caravan ? foe : null;
+    if (G.interactive && me) { EVQ.push({ type: 'battle', aid: a.id, bid: foe.id }); done.add(a.id); done.add(foe.id); continue; }
     battleArmies(a, foe); done.add(a.id); done.add(foe.id);
   }
   for (const a of live()) {
@@ -398,7 +439,7 @@ function aiExpand(k) {
   const R = G.R[k], sets = settlesOf(k);
   if (R.gold < 2200 || sets.length >= 9 || G.day % 20 !== k % 20) return;
   const from = pick(sets);
-  const spot = freeSpot(from.x, from.y, 12, 5.5);
+  const spot = freeSpot(from.x, from.y, 9, 4.5);
   if (!spot) return;
   R.gold -= 1500; R.mat -= 100;
   const s = mkSettle(k, 'village', spot[0], spot[1]);
@@ -468,7 +509,7 @@ function aiArmyThink(a) {
 function aiBandits() {
   const camps = G.S.filter(s => !s.dead && s.owner === BAND && s.type === 'camp');
   if (G.day % 40 === 20 && camps.length < 3) {
-    const spot = freeSpot(ri(10, W - 10), ri(8, H - 8), 10, 9);
+    const spot = freeSpot(ri(8, W - 8), ri(6, H - 6), 8, 7);
     if (spot) {
       const c = mkSettle(BAND, 'camp', spot[0], spot[1], 'معسكر ' + pick(['الذئب', 'الأفعى', 'الصقر الأسود', 'الغراب', 'الظلال', 'الصحراء', 'الرماد']));
       c.loot = ri(300, 900); c.gar = { inf: 12, arc: 6, cav: 1 };
@@ -586,6 +627,7 @@ function failContract(c, why) {
 }
 function completeContract(c) {
   G.R[P].gold += c.reward; G.K[c.k].favor = Math.min(100, G.K[c.k].favor + c.favor); endContract(c);
+  G.flags.cdone = (G.flags.cdone || 0) + 1;
   news(`أنجزت عقد: ${c.title}. ربحت ${fmt(c.reward)} ذهب!`, '✅', 'good');
   EVQ.push({ type: 'report', ic: '✅', title: 'أنجزت العقد', lines: [c.title, `المكافأة: ${fmt(c.reward)} ذهب`, `ثقة ${G.K[c.k].name} فيك ارتفعت`], win: true });
   if (c.type === 'escort') { const car = armyById(c.cid); if (car) car.dead = true; }

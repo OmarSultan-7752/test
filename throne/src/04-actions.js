@@ -37,7 +37,7 @@ const Act = {
     if (!isLand(x, y) || tAt(x, y) === T.MOUNT) return 'ما تنفع للبناء';
     const o = ownerAt(x, y);
     if (o !== -1 && o !== P) return 'أرض تابعة لمملكة ثانية';
-    if (!farFromSettles(x, y, 4.5)) return 'قريبة من مستوطنة ثانية';
+    if (!farFromSettles(x, y, 4)) return 'قريبة من مستوطنة ثانية';
     if (!G.A.some(a => a.owner === P && !a.caravan && dist(a.x, a.y, x, y) <= 3)) return 'قرّب أحد جيوشك منها (3 خطوات)';
     const R = G.R[P];
     if (R.gold < VILLAGE_COST.gold || R.mat < VILLAGE_COST.mat) return `تحتاج ${fmt(VILLAGE_COST.gold)} ذهب و${VILLAGE_COST.mat} مواد`;
@@ -71,8 +71,22 @@ const Act = {
     if (s.pop < n * 2 + 10) return no('السكان قليل');
     const cost = UNITS[t].cost * n;
     if (R.gold < cost) return no('الذهب ما يكفي');
-    R.gold -= cost; s.pop -= n; s.gar[t] += n;
+    R.gold -= cost; s.pop -= n; s.gar[t] += n; G.flags.recruitedHome = true;
     return ok(`جنّدت ${n} ${UNITS[t].name}`);
+  },
+  volunteers(sid, t) {
+    const s = G.S[sid], R = G.R[P]; if (!s || s.dead) return no('؟');
+    if (hostile(P, s.owner)) return no('هذي معادية');
+    const army = G.A.find(x => x.owner === P && !x.caravan && dist(x.x, x.y, s.x, s.y) <= 1);
+    if (!army) return no('قرّب جيشك من ' + s.name);
+    if (t === 'cav' && s.type === 'village') return no('الفرسان يتجندون من المدن فقط');
+    const n = t === 'cav' ? 3 : 5, cost = Math.round(UNITS[t].cost * n * 1.1);
+    const pool = Math.floor(s.pop / 9) - (s.volTaken || 0);
+    if (pool < n) return no('ما فيه متطوعين كفاية الحين. ارجع بعد كم يوم.');
+    if (R.gold < cost) return no('الذهب ما يكفي (' + fmt(cost) + ')');
+    R.gold -= cost; army.u[t] += n; s.volTaken = (s.volTaken || 0) + n; s.pop = Math.max(6, s.pop - n * 0.4);
+    G.flags.recruited = true;
+    return ok(`انضم ${n} ${UNITS[t].name} لجيشك`);
   },
   formArmy(sid) {
     const s = G.S[sid]; if (!s || s.owner !== P) return no('؟');
