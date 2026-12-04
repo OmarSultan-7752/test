@@ -24,7 +24,7 @@
   const DEFAULTS = {
     teams: [{ name: "الفريق الأخضر", color: "green" }, { name: "الفريق البرتقالي", color: "orange" }],
     size: 5, timer: 20, target: 2, mode: "bank", font: "ruqaa", play: "turn", level: "mixed", sab: "on",
-    loud: "off", frounds: 5, fmult: "on", game: "letters", sjCats: ["countries", "geo", "animals", "islam", "food", "riddles"], sjlf: "on",
+    loud: "off", frounds: 5, fmult: "on", fstart: "face", fbid: 30, game: "letters", sjCats: ["countries", "geo", "animals", "islam", "food", "riddles"], sjlf: "on",
   };
   const SJ_CATS = window.SJ_CATEGORIES || [];
   const SJ = window.HaroofSJ || null;
@@ -92,6 +92,8 @@
     if (out.game !== "letters" && !EXT[out.game]) out.game = "letters";
     if (![3, 5, 7].includes(out.frounds)) out.frounds = 5;
     if (!["on", "off"].includes(out.fmult)) out.fmult = "on";
+    if (!["face", "bid", "lot"].includes(out.fstart)) out.fstart = "face";
+    if (![30, 45, 60].includes(out.fbid)) out.fbid = 30;
     if (!["on", "off"].includes(out.sjlf)) out.sjlf = "on";
     out.sjCats = Array.isArray(out.sjCats) ? [...new Set(out.sjCats)].filter((id) => SJ_CATS.some((c) => c.id === id)).slice(0, 6) : [];
     if (out.sjCats.length !== 6) out.sjCats = DEFAULTS.sjCats.slice();
@@ -1466,7 +1468,7 @@
 
   /* ================= الإعدادات ================= */
   let draft = null;
-  const NUMERIC = ["size", "target", "frounds"];
+  const NUMERIC = ["size", "target", "frounds", "fbid"];
 
   let setupFresh = true;   // true = ما فيه لعبة شغالة (أول مرة أو بعد الإنهاء)
   const hasRunning = () => !setupFresh && (EXT[activeGame] ? !!EXT[activeGame].hasGame() : !!game);
@@ -1542,6 +1544,12 @@
     $$("[data-g]").forEach((el) => { el.hidden = !el.dataset.g.split(" ").includes(g); });
     $("#setupLogo").textContent = TITLES[g];
     $("#setupTag").textContent = TAGS[g];
+    const fsn = $("#fstartNote");
+    if (fsn) fsn.textContent = draft.fstart === "bid"
+      ? "مزاد: نعطيكم موضوع (مثل «دول») وكل فريق يزايد على كم يقدر يذكر في الوقت. اللي ما أحد زايد عليه يبدأ الوقت عند الكل، ولو وصل للعدد يختار السؤال عنده أو عند الخصم، ولو فشل السؤال للخصم."
+      : draft.fstart === "lot"
+        ? "قرعة: التطبيق يختار الفريق اللي يبدأ مباشرة، بدون مواجهة أو انتظار."
+        : "مواجهة: كل فريق يعطي جواب على السؤال نفسه، واللي جوابه أعلى (أكثر نقاط) يبدأ.";
     const sjBox = $("#sjCats");
     if (sjBox) {
       sjBox.innerHTML = "";
@@ -1710,7 +1718,7 @@
         setActive("sj");
       } else if (g === "feud" && FEUD) {
         if (Bell) Bell.questionClosed();
-        FEUD.start({ rounds: settings.frounds, mult: settings.fmult === "on" });
+        FEUD.start({ rounds: settings.frounds, mult: settings.fmult === "on", start: settings.fstart, bidTime: settings.fbid });
         setActive("feud");
       } else {
         setActive("letters");

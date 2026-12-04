@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Changa:wght@600;800&family=Lalezar&family=Rakkas&family=Noto+Kufi+Arabic:wght@700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <!-- HEAD END -->
-<link rel="stylesheet" href="style.css?v=1796407968">
+<link rel="stylesheet" href="style.css?v=1796413081">
 </head>
 <body>
 <!-- APP START -->
@@ -249,6 +249,11 @@
         <span class="fd-strikes" id="fdStrikes" aria-label="الأخطاء"><b class="fd-x">✗</b><b class="fd-x">✗</b><b class="fd-x">✗</b></span>
       </div>
       <div class="fd-line" id="fdLine"></div>
+      <div class="fd-timer" id="fdTimer" hidden>
+        <div class="sj-timer-bar"><i id="fdTimerFill"></i></div>
+        <span id="fdTimerText"></span>
+      </div>
+      <div class="fd-bid" id="fdBid" hidden></div>
       <div class="fd-board" id="fdBoard"></div>
       <div class="fd-actions" id="fdActions"></div>
     </main>
@@ -664,8 +669,28 @@
         </section>
 
         <section class="card span2" data-g="feud">
+          <h2>مين يبدأ الجولة؟</h2>
+          <div class="seg" data-key="fstart">
+            <button data-v="face">⚔️ مواجهة</button>
+            <button data-v="bid">🔨 مزاد</button>
+            <button data-v="lot">🎲 قرعة</button>
+          </div>
+          <p class="note" id="fstartNote"></p>
+        </section>
+
+        <section class="card" data-g="feud">
+          <h2>وقت المزاد</h2>
+          <div class="seg" data-key="fbid">
+            <button data-v="30">٣٠ ثانية</button>
+            <button data-v="45">٤٥ ثانية</button>
+            <button data-v="60">٦٠ ثانية</button>
+          </div>
+          <p class="note">يشتغل مع طريقة المزاد بس.</p>
+        </section>
+
+        <section class="card span2" data-g="feud">
           <h2>كيف تلعبون؟</h2>
-          <p class="note fd-how">المقدم يقرأ السؤال. المواجهة: كل فريق يعطي جواب، واللي جوابه أعلى (أكثر نقاط) ياخذ السيطرة ويكمل يجاوب. كل جواب غلط ✗، وبعد ٣ أخطاء تنتقل فرصة وحيدة للفريق الثاني يسرق الجولة بجواب واحد. المقدم يضغط على الإجابات اللي يقولونها. الجوالات تشوف اللوحة بدون الإجابات المخفية.</p>
+          <p class="note fd-how">المقدم يقرأ السؤال، والفريق اللي ياخذ السيطرة (بالمواجهة أو المزاد أو القرعة) يكمل يجاوب. كل جواب غلط ✗، وبعد ٣ أخطاء تنتقل فرصة وحيدة للفريق الثاني يسرق الجولة بجواب واحد. المقدم يضغط على الإجابات اللي يقولونها. الجوالات تشوف اللوحة بدون الإجابات المخفية.</p>
         </section>
 
         <section class="card" data-g="letters sj">
@@ -883,17 +908,17 @@
   <canvas id="fx" aria-hidden="true"></canvas>
 </div>
 <!-- APP END -->
-<script src="questions.js?v=1796407968"></script>
-<script src="questions_more.js?v=1796407968"></script>
-<script src="questions_nice.js?v=1796407968"></script>
-<script src="questions_hard.js?v=1796407968"></script>
-<script src="questions_feud.js?v=1796407968"></script>
-<script src="questions_sj.js?v=1796407968"></script>
-<script src="vendor/mqtt.min.js?v=1796407968"></script>
-<script src="rtc.js?v=1796407968"></script>
-<script src="bell.js?v=1796407968"></script>
-<script src="feud.js?v=1796407968"></script>
-<script src="sj.js?v=1796407968"></script>
-<script src="app.js?v=1796407968"></script>
+<script src="questions.js?v=1796413081"></script>
+<script src="questions_more.js?v=1796413081"></script>
+<script src="questions_nice.js?v=1796413081"></script>
+<script src="questions_hard.js?v=1796413081"></script>
+<script src="questions_feud.js?v=1796413081"></script>
+<script src="questions_sj.js?v=1796413081"></script>
+<script src="vendor/mqtt.min.js?v=1796413081"></script>
+<script src="rtc.js?v=1796413081"></script>
+<script src="bell.js?v=1796413081"></script>
+<script src="feud.js?v=1796413081"></script>
+<script src="sj.js?v=1796413081"></script>
+<script src="app.js?v=1796413081"></script>
 </body>
 </html>

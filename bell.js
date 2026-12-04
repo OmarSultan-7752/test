@@ -428,7 +428,13 @@
         row.append(n, t, p);
         list.append(row);
       });
-      box.append(top, q, st, ln, list);
+      if (fd.bd && typeof fd.bd === "object") {
+        const bx = document.createElement("div"); bx.className = "pf-bid";
+        const n = document.createElement("div"); n.className = "pf-bn"; n.textContent = +fd.bd.n > 0 ? String(+fd.bd.n) : "—";
+        const l = document.createElement("div"); l.className = "pf-bl"; l.textContent = clean(s.msg, 90);
+        bx.append(n, l);
+        box.append(top, q, bx);
+      } else box.append(top, q, st, ln, list);
       if (+fd.w === 0 || +fd.w === 1) { const w = document.createElement("div"); w.className = "pf-win"; w.textContent = clean(fd.ls, 80); box.append(w); }
       if (ctx.sound) {
         if (rev > prev.rev && +fd.rd === prev.rd) ctx.sound("correct");
