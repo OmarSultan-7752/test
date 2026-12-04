@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Changa:wght@600;800&family=Lalezar&family=Rakkas&family=Noto+Kufi+Arabic:wght@700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <!-- HEAD END -->
-<link rel="stylesheet" href="style.css?v=1795716242">
+<link rel="stylesheet" href="style.css?v=1796407968">
 </head>
 <body>
 <!-- APP START -->
@@ -203,6 +203,67 @@
         <button class="primary" id="sjWinAgain">لعبة جديدة بنفس الفئات</button>
         <button class="secondary" id="sjWinBoard">شوف اللوحة</button>
         <button class="link" id="sjWinSetup">الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== شاشة أشهر جواب ===== -->
+  <section class="feud" id="feud" hidden>
+    <div class="topbar">
+      <button class="top-btn" id="fdSettings" title="تغيّر الإعدادات واللعبة تكمل">
+        <svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+        الإعدادات
+      </button>
+      <button class="top-btn" id="fdBell" title="جوالات اللاعبين">
+        <svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+        الجوالات
+        <i class="bell-badge" id="fdBellBadge" hidden></i>
+      </button>
+      <button class="top-btn danger" id="fdEnd" title="توقف اللعبة وترجع لشاشة الإعدادات">
+        <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        إنهاء اللعبة
+      </button>
+    </div>
+    <header class="hud">
+      <button class="team" id="fdTeam0" data-t="0" type="button">
+        <span class="turn-badge">السيطرة</span>
+        <span class="sj-av" aria-hidden="true">★</span>
+        <span class="team-info"><span class="team-name" id="fdName0"></span></span>
+        <span class="sj-score" id="fdScore0">0</span>
+      </button>
+      <div class="brand">
+        <div class="logo fd-logo">أشهر جواب</div>
+        <div class="round" id="fdRound"></div>
+      </div>
+      <button class="team" id="fdTeam1" data-t="1" type="button">
+        <span class="turn-badge">السيطرة</span>
+        <span class="sj-av" aria-hidden="true">★</span>
+        <span class="team-info"><span class="team-name" id="fdName1"></span></span>
+        <span class="sj-score" id="fdScore1">0</span>
+      </button>
+    </header>
+    <main class="fd-wrap">
+      <div class="fd-q" id="fdQ"></div>
+      <div class="fd-meta">
+        <span class="fd-bank">الرصيد <b id="fdBank">0</b> <i id="fdMult"></i></span>
+        <span class="fd-strikes" id="fdStrikes" aria-label="الأخطاء"><b class="fd-x">✗</b><b class="fd-x">✗</b><b class="fd-x">✗</b></span>
+      </div>
+      <div class="fd-line" id="fdLine"></div>
+      <div class="fd-board" id="fdBoard"></div>
+      <div class="fd-actions" id="fdActions"></div>
+    </main>
+    <div class="fd-xflash" id="fdXFlash" hidden aria-hidden="true">✗</div>
+  </section>
+
+  <div class="modal" id="fdWin" hidden>
+    <div class="sheet win-sheet" role="dialog" aria-modal="true" aria-labelledby="fdWinTitle">
+      <div class="sj-trophy" aria-hidden="true">🏆</div>
+      <h3 class="sj-win-title" id="fdWinTitle"></h3>
+      <p class="muted sj-win-score" id="fdWinScore"></p>
+      <div class="win-actions">
+        <button class="primary" id="fdWinAgain">لعبة جديدة</button>
+        <button class="secondary" id="fdWinBoard">شوف اللوحة</button>
+        <button class="link" id="fdWinSetup">الإعدادات</button>
       </div>
     </div>
   </div>
@@ -457,6 +518,30 @@
           </span>
           <span class="gc-live" id="homeSjLive" hidden>● لعبة شغالة</span>
         </button>
+
+        <button class="gcard gc-feud" id="homeFeud" type="button">
+          <span class="gc-shine" aria-hidden="true"></span>
+          <svg class="gc-art" viewBox="0 0 300 190" aria-hidden="true">
+            <defs>
+              <linearGradient id="gfS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f5964"/><stop offset="1" stop-color="#062b33"/></linearGradient>
+              <linearGradient id="gfG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36a"/><stop offset="1" stop-color="#f08a14"/></linearGradient>
+            </defs>
+            <g class="fd-rows">
+              <g class="fr" style="--d:0s"><rect x="40" y="24" width="220" height="30" rx="8" fill="url(#gfG)"/><text x="60" y="45" class="rn">١</text><text x="150" y="45" class="rt">جواب مكشوف</text><text x="240" y="45" class="rp">38</text></g>
+              <g class="fr" style="--d:.5s"><rect x="40" y="62" width="220" height="30" rx="8" fill="url(#gfG)"/><text x="60" y="83" class="rn">٢</text><text x="150" y="83" class="rt">جواب ثاني</text><text x="240" y="83" class="rp">24</text></g>
+              <g class="fr hid"><rect x="40" y="100" width="220" height="30" rx="8" fill="url(#gfS)" stroke="rgba(255,255,255,.2)"/><text x="60" y="121" class="rn d">٣</text><text x="150" y="121" class="rt d">• • • • •</text></g>
+              <g class="fr hid"><rect x="40" y="138" width="220" height="30" rx="8" fill="url(#gfS)" stroke="rgba(255,255,255,.2)"/><text x="60" y="159" class="rn d">٤</text><text x="150" y="159" class="rt d">• • • •</text></g>
+            </g>
+            <g class="xmark"><text x="272" y="46">✗</text><text x="272" y="84">✗</text></g>
+          </svg>
+          <span class="gc-body">
+            <span class="gc-name">أشهر جواب</span>
+            <span class="gc-tag">وش أشهر جواب عند الناس؟ اكشفوا الإجابات قبل الخصم</span>
+            <span class="gc-chips"><i>📊 استبيان</i><i>✗ ٣ أخطاء</i><i>🥷 سرقة</i></span>
+            <span class="gc-go">يلا نلعب <b>←</b></span>
+          </span>
+          <span class="gc-live" id="homeFeudLive" hidden>● لعبة شغالة</span>
+        </button>
       </div>
       <div class="home-foot">
         <button class="home-resume" id="homeResume" type="button" hidden></button>
@@ -559,7 +644,31 @@
           <p class="note">كل فريق مرة وحدة من كل واحدة: ⚡ مضاعفة و🎡 عجلة الحظ (قبل ما تشوفون السؤال)، 🔄 تبديل السؤال، 💡 تلميح (أول حرف وعدد الحروف).</p>
         </section>
 
-        <section class="card">
+        <section class="card" data-g="feud">
+          <h2>عدد الجولات</h2>
+          <div class="seg" data-key="frounds">
+            <button data-v="3">٣ جولات</button>
+            <button data-v="5">٥ جولات</button>
+            <button data-v="7">٧ جولات</button>
+          </div>
+          <p class="note">كل جولة سؤال بإجابات مخفية.</p>
+        </section>
+
+        <section class="card" data-g="feud">
+          <h2>مضاعفة الجولات الأخيرة</h2>
+          <div class="seg" data-key="fmult">
+            <button data-v="on">شغّالة</button>
+            <button data-v="off">طافية</button>
+          </div>
+          <p class="note">قبل الأخيرة ×2 والأخيرة ×3.</p>
+        </section>
+
+        <section class="card span2" data-g="feud">
+          <h2>كيف تلعبون؟</h2>
+          <p class="note fd-how">المقدم يقرأ السؤال. المواجهة: كل فريق يعطي جواب، واللي جوابه أعلى (أكثر نقاط) ياخذ السيطرة ويكمل يجاوب. كل جواب غلط ✗، وبعد ٣ أخطاء تنتقل فرصة وحيدة للفريق الثاني يسرق الجولة بجواب واحد. المقدم يضغط على الإجابات اللي يقولونها. الجوالات تشوف اللوحة بدون الإجابات المخفية.</p>
+        </section>
+
+        <section class="card" data-g="letters sj">
           <h2>وقت الإجابة (بالثواني)</h2>
           <div class="timer-input">
             <input id="timerInput" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="20" aria-label="وقت الإجابة بالثواني">
@@ -721,6 +830,7 @@
       </div>
       <svg class="pl-board" id="plBoard" aria-label="اللوحة"></svg>
       <div class="pl-wheel" id="plWheel" hidden></div>
+      <div class="pl-feud" id="plFeud" hidden></div>
       <div class="pl-sj" id="plSj" hidden></div>
       <div class="pl-timer" id="plTimer" hidden>
         <div class="pl-timer-bar"><i id="plTimerFill"></i></div>
@@ -773,15 +883,17 @@
   <canvas id="fx" aria-hidden="true"></canvas>
 </div>
 <!-- APP END -->
-<script src="questions.js?v=1795716242"></script>
-<script src="questions_more.js?v=1795716242"></script>
-<script src="questions_nice.js?v=1795716242"></script>
-<script src="questions_hard.js?v=1795716242"></script>
-<script src="questions_sj.js?v=1795716242"></script>
-<script src="vendor/mqtt.min.js?v=1795716242"></script>
-<script src="rtc.js?v=1795716242"></script>
-<script src="bell.js?v=1795716242"></script>
-<script src="sj.js?v=1795716242"></script>
-<script src="app.js?v=1795716242"></script>
+<script src="questions.js?v=1796407968"></script>
+<script src="questions_more.js?v=1796407968"></script>
+<script src="questions_nice.js?v=1796407968"></script>
+<script src="questions_hard.js?v=1796407968"></script>
+<script src="questions_feud.js?v=1796407968"></script>
+<script src="questions_sj.js?v=1796407968"></script>
+<script src="vendor/mqtt.min.js?v=1796407968"></script>
+<script src="rtc.js?v=1796407968"></script>
+<script src="bell.js?v=1796407968"></script>
+<script src="feud.js?v=1796407968"></script>
+<script src="sj.js?v=1796407968"></script>
+<script src="app.js?v=1796407968"></script>
 </body>
 </html>

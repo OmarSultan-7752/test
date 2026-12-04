@@ -86,18 +86,43 @@ if problems:
     print("\n".join(problems))
     sys.exit(1)
 
+fd_src = (root / "questions_feud.js").read_text(encoding="utf-8")
+fd_js_check = re.search(r"window\.FEUD_QUESTIONS\s*=\s*\[", fd_src)
+if not fd_js_check:
+    problems.append("[أشهر جواب] ملف الأسئلة ما انقرأ")
+else:
+    import subprocess
+    out = subprocess.run(["node", "-e", "global.window={};require('./questions_feud.js');process.stdout.write(JSON.stringify(window.FEUD_QUESTIONS))"], cwd=str(root), capture_output=True, text=True)
+    fd_qs = json.loads(out.stdout) if out.returncode == 0 else []
+    fd_seen = set()
+    for q in fd_qs:
+        sc = [x[1] for x in q["a"]]
+        if not 4 <= len(sc) <= 8:
+            problems.append(f"[أشهر جواب] عدد الإجابات: {q['q']}")
+        if sc != sorted(sc, reverse=True):
+            problems.append(f"[أشهر جواب] الترتيب: {q['q']}")
+        if q["q"] in fd_seen:
+            problems.append(f"[أشهر جواب] مكرر: {q['q']}")
+        fd_seen.add(q["q"])
+    print(f"أشهر جواب: {len(fd_qs)} سؤال")
+if problems:
+    print("\n".join(problems))
+    sys.exit(1)
+
 html = (root / "index.html").read_text(encoding="utf-8")
 head = re.search(r"<!-- HEAD START -->(.*?)<!-- HEAD END -->", html, re.S).group(1).strip()
 app = re.search(r"<!-- APP START -->(.*?)<!-- APP END -->", html, re.S).group(1).strip()
 css = (root / "style.css").read_text(encoding="utf-8")
 bell = (root / "bell.js").read_text(encoding="utf-8")
 sjjs = (root / "sj.js").read_text(encoding="utf-8")
+fdjs = (root / "feud.js").read_text(encoding="utf-8")
 js = (root / "app.js").read_text(encoding="utf-8")
 
 qs = ("window.QUESTION_BANK = " + json.dumps(bank, ensure_ascii=False, separators=(",", ":")) + ";\n"
       "window.QUESTION_BANK_HARD = " + json.dumps(hard, ensure_ascii=False, separators=(",", ":")) + ";\n"
-      "window.SJ_CATEGORIES = " + json.dumps(sj_cats, ensure_ascii=False, separators=(",", ":")) + ";")
-out = f"{head}\n<style>\n{css}\n</style>\n{app}\n<script>\n{qs}\n</script>\n<script>\n{bell}\n</script>\n<script>\n{sjjs}\n</script>\n<script>\n{js}\n</script>\n"
+      "window.SJ_CATEGORIES = " + json.dumps(sj_cats, ensure_ascii=False, separators=(",", ":")) + ";\n"
+      "window.FEUD_QUESTIONS = " + json.dumps(fd_qs, ensure_ascii=False, separators=(",", ":")) + ";")
+out = f"{head}\n<style>\n{css}\n</style>\n{app}\n<script>\n{qs}\n</script>\n<script>\n{bell}\n</script>\n<script>\n{sjjs}\n</script>\n<script>\n{fdjs}\n</script>\n<script>\n{js}\n</script>\n"
 dest = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else root / "dist" / "index.html")
 dest.parent.mkdir(parents=True, exist_ok=True)
 dest.write_text(out, encoding="utf-8")

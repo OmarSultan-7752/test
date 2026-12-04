@@ -24,10 +24,18 @@
   const DEFAULTS = {
     teams: [{ name: "الفريق الأخضر", color: "green" }, { name: "الفريق البرتقالي", color: "orange" }],
     size: 5, timer: 20, target: 2, mode: "bank", font: "ruqaa", play: "turn", level: "mixed", sab: "on",
-    loud: "off", game: "letters", sjCats: ["countries", "geo", "animals", "islam", "food", "riddles"], sjlf: "on",
+    loud: "off", frounds: 5, fmult: "on", game: "letters", sjCats: ["countries", "geo", "animals", "islam", "food", "riddles"], sjlf: "on",
   };
   const SJ_CATS = window.SJ_CATEGORIES || [];
   const SJ = window.HaroofSJ || null;
+  const FEUD = window.HaroofFeud || null;
+  const EXT = { sj: SJ, feud: FEUD };   // الألعاب اللي لها وحدتها الخاصة
+  const TITLES = { letters: "حروف", sj: "سين جيم", feud: "أشهر جواب" };
+  const TAGS = {
+    letters: "جاوب صح، خذ الخلية، وكمّل طريقك قبل الخصم.",
+    sj: "ست فئات وأسئلة بنقاط: اختاروا، جاوبوا، واجمعوا أكثر نقاط.",
+    feud: "وش أشهر جواب عند الناس؟ اكشفوا الإجابات قبل الخصم.",
+  };
   const BANK = window.QUESTION_BANK || {};
   const MORE = window.QUESTION_BANK_MORE || {};
   for (const L in MORE) BANK[L] = (BANK[L] || []).concat(MORE[L]);
@@ -50,6 +58,7 @@
   const DEFAULT_TEAMS = {
     letters: DEFAULTS.teams,
     sj: [{ name: "الفريق الأزرق", color: "blue" }, { name: "الفريق الأحمر", color: "red" }],
+    feud: [{ name: "الفريق البنفسجي", color: "purple" }, { name: "الفريق البرتقالي", color: "orange" }],
   };
   function normTeams(arr, def) {
     if (!Array.isArray(arr) || arr.length !== 2) return clone(def);
@@ -66,8 +75,10 @@
     out.teamSets = {
       letters: normTeams(sets.letters || out.teams, DEFAULT_TEAMS.letters),
       sj: normTeams(sets.sj, DEFAULT_TEAMS.sj),
+      feud: normTeams(sets.feud, DEFAULT_TEAMS.feud),
     };
-    const act = store.get("active", "letters") === "sj" && SJ ? "sj" : "letters";
+    const savedAct = store.get("active", "letters");
+    const act = EXT[savedAct] ? savedAct : "letters";
     out.teams = clone(out.teamSets[act]);
     if (![4, 5, 6].includes(out.size)) out.size = 5;
     if (!Number.isInteger(out.timer) || out.timer < 0 || out.timer > 600) out.timer = 20;
@@ -78,7 +89,9 @@
     if (!["normal", "mixed", "hard"].includes(out.level)) out.level = "mixed";
     if (!["on", "off"].includes(out.sab)) out.sab = "on";
     if (!["on", "off"].includes(out.loud)) out.loud = "off";
-    if (!["letters", "sj"].includes(out.game) || !SJ) out.game = "letters";
+    if (out.game !== "letters" && !EXT[out.game]) out.game = "letters";
+    if (![3, 5, 7].includes(out.frounds)) out.frounds = 5;
+    if (!["on", "off"].includes(out.fmult)) out.fmult = "on";
     if (!["on", "off"].includes(out.sjlf)) out.sjlf = "on";
     out.sjCats = Array.isArray(out.sjCats) ? [...new Set(out.sjCats)].filter((id) => SJ_CATS.some((c) => c.id === id)).slice(0, 6) : [];
     if (out.sjCats.length !== 6) out.sjCats = DEFAULTS.sjCats.slice();
@@ -108,12 +121,12 @@
   }
 
   // اللعبة الشغالة الحين: letters أو sj
-  let activeGame = store.get("active", "letters") === "sj" && SJ ? "sj" : "letters";
+  let activeGame = EXT[store.get("active", "letters")] ? store.get("active", "letters") : "letters";
   function setActive(g) {
-    activeGame = g === "sj" && SJ ? "sj" : "letters";
+    activeGame = EXT[g] ? g : "letters";
     store.set("active", activeGame);
-    $("#game").hidden = activeGame === "sj";
-    if (activeGame === "sj") SJ.show(); else SJ && SJ.hide();
+    $("#game").hidden = activeGame !== "letters";
+    for (const k of Object.keys(EXT)) { if (EXT[k]) { if (k === activeGame) EXT[k].show(); else EXT[k].hide(); } }
     setWorld(activeGame);
     settings.teams = clone(settings.teamSets[activeGame]);
     applyTheme();
@@ -1067,13 +1080,15 @@
   }
   function updateBellBadge() {
     const b = $("#bellBadge");
-    if (!Bell) { $("#btnBell").hidden = true; $("#sjBell").hidden = true; return; }
+    if (!Bell) { $("#btnBell").hidden = true; $("#sjBell").hidden = true; $("#fdBell").hidden = true; return; }
     const n = Bell.isOn() ? Bell.playerCount() : 0;
     b.hidden = !Bell.isOn();
     b.textContent = Bell.isOn() ? String(n) : "";
     $("#btnBell").classList.toggle("on", Bell.isOn());
     const sb = $("#sjBellBadge");
     if (sb) { sb.hidden = !Bell.isOn(); sb.textContent = Bell.isOn() ? String(n) : ""; $("#sjBell").classList.toggle("on", Bell.isOn()); }
+    const fb = $("#fdBellBadge");
+    if (fb) { fb.hidden = !Bell.isOn(); fb.textContent = Bell.isOn() ? String(n) : ""; $("#fdBell").classList.toggle("on", Bell.isOn()); }
   }
 
   /* ---- شاشة الجرس على جوال واحد: نصف لكل فريق، وأول من يضغط يقفل ---- */
@@ -1369,7 +1384,7 @@
     return settings.play === "turn" ? qStatusLine() : "أول واحد يضغط يجاوب";
   }
   function buildView() {
-    if (activeGame === "sj" && SJ) return SJ.buildView();
+    if (EXT[activeGame]) return EXT[activeGame].buildView();
     return {
       g: "hex", sj: null,
       n: game.size,
@@ -1451,10 +1466,10 @@
 
   /* ================= الإعدادات ================= */
   let draft = null;
-  const NUMERIC = ["size", "target"];
+  const NUMERIC = ["size", "target", "frounds"];
 
   let setupFresh = true;   // true = ما فيه لعبة شغالة (أول مرة أو بعد الإنهاء)
-  const hasRunning = () => !setupFresh && (activeGame === "sj" ? !!(SJ && SJ.hasGame()) : !!game);
+  const hasRunning = () => !setupFresh && (EXT[activeGame] ? !!EXT[activeGame].hasGame() : !!game);
   function openSetup(fresh, g) {
     setupFresh = !!fresh;
     draft = clone(settings);
@@ -1521,14 +1536,12 @@
 
   /* ---- اختيار اللعبة (حروف / سين جيم) وفئات سين جيم ---- */
   function renderSetupGame() {
-    if (!SJ) draft.game = "letters";
+    if (draft.game !== "letters" && !EXT[draft.game]) draft.game = "letters";
     const g = draft.game;
     setWorld(g);
-    $$("[data-g]").forEach((el) => { el.hidden = el.dataset.g !== g; });
-    $("#setupLogo").textContent = g === "sj" ? "سين جيم" : "حروف";
-    $("#setupTag").textContent = g === "sj"
-      ? "ست فئات وأسئلة بنقاط: اختاروا، جاوبوا، واجمعوا أكثر نقاط."
-      : "جاوب صح، خذ الخلية، وكمّل طريقك قبل الخصم.";
+    $$("[data-g]").forEach((el) => { el.hidden = !el.dataset.g.split(" ").includes(g); });
+    $("#setupLogo").textContent = TITLES[g];
+    $("#setupTag").textContent = TAGS[g];
     const sjBox = $("#sjCats");
     if (sjBox) {
       sjBox.innerHTML = "";
@@ -1641,24 +1654,28 @@
   /* ================= القائمة: اختيار اللعبة ================= */
   const lettersProgress = () => !!(game && !game.roundOver && (game.score[0] || game.score[1] || game.owners.some((o) => o !== -1)));
   const sjProgress = () => !!(SJ && SJ.hasProgress());
+  const feudProgress = () => !!(FEUD && FEUD.hasProgress());
   function openHome() {
     draft = null;
     $("#setup").hidden = true;
     const lp = activeGame === "letters" && lettersProgress();
     const sp = activeGame === "sj" && sjProgress();
+    const fp = activeGame === "feud" && feudProgress();
     $("#homeLettersLive").hidden = !lp;
     $("#homeSjLive").hidden = !sp;
+    $("#homeFeudLive").hidden = !fp;
     $("#homeSj").hidden = !SJ;
+    $("#homeFeud").hidden = !FEUD;
     const r = $("#homeResume");
-    r.hidden = !(lp || sp);
-    r.textContent = `↩ كمّلوا لعبة ${sp ? "سين جيم" : "حروف"} الشغالة`;
+    r.hidden = !(lp || sp || fp);
+    r.textContent = `↩ كمّلوا لعبة ${TITLES[activeGame]} الشغالة`;
     setWorld("home");
     $("#home").hidden = false;
     $("#home").scrollTop = 0;
   }
   function pickGame(g) {
     Sound.unlock();
-    const running = activeGame === g && (g === "sj" ? sjProgress() : lettersProgress());
+    const running = activeGame === g && (g === "sj" ? sjProgress() : g === "feud" ? feudProgress() : lettersProgress());
     openSetup(!running, g);
   }
   $("#homeResume").onclick = () => { markSession(); $("#home").hidden = true; setWorld(activeGame); queueSync(true); };
@@ -1681,7 +1698,9 @@
     Sound.unlock();
     const hasProgress = activeGame === "sj"
       ? !!(SJ && SJ.hasProgress())
-      : !!(game && (game.score[0] || game.score[1] || game.owners.some((o) => o !== -1)));
+      : activeGame === "feud"
+        ? !!(FEUD && FEUD.hasProgress())
+        : !!(game && (game.score[0] || game.score[1] || game.owners.some((o) => o !== -1)));
     const g = draft.game;
     const go = () => {
       commitDraft();
@@ -1689,6 +1708,10 @@
         if (Bell) Bell.questionClosed();
         SJ.start(settings.sjCats);
         setActive("sj");
+      } else if (g === "feud" && FEUD) {
+        if (Bell) Bell.questionClosed();
+        FEUD.start({ rounds: settings.frounds, mult: settings.fmult === "on" });
+        setActive("feud");
       } else {
         setActive("letters");
         newMatch();
@@ -1702,10 +1725,10 @@
   };
   $("#btnBack").onclick = () => $("#btnResume").click();
   $("#btnResume").onclick = () => {
-    if (activeGame === "sj") {
-      draft.game = "sj";
+    if (activeGame !== "letters" && EXT[activeGame]) {
+      draft.game = activeGame;
       commitDraft();
-      SJ.refresh();
+      EXT[activeGame].refresh();
       queueSync(true);
       return;
     }
@@ -1848,7 +1871,7 @@
   document.addEventListener("keydown", (e) => {
     const tag = e.target.tagName;
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-    if (activeGame === "sj" || !$("#home").hidden) return;
+    if (activeGame !== "letters" || !$("#home").hidden) return;
     if (!$("#qModal").hidden && q) {
       if (e.key === "Escape") { cancelQuestion(); return; }
       if (q.phase === "prep") {
@@ -1931,6 +1954,21 @@
   } else {
     $("#sjBell").hidden = true;
   }
+  if (FEUD) {
+    FEUD.init({
+      teams: () => settings.teams.map((t) => ({ n: t.name, c: COLORS[t.color].c, l: COLORS[t.color].l, d: COLORS[t.color].d })),
+      sound: (n) => Sound.play(n),
+      fx: FX,
+      sync: (u) => queueSync(!!u),
+      blocked: () => anyModalOpen() || !$("#setup").hidden,
+      confirm: askConfirm,
+      openSetup: () => openSetup(false),
+      openBell: () => { if (Bell) Bell.openPanel(); },
+      endGame: () => { FEUD.end(); setActive("letters"); openSetup(true, "feud"); queueSync(true); },
+    });
+  } else {
+    $("#fdBell").hidden = true;
+  }
   updateBellBadge();
   const playerOnly = location.hash === "#bell";
   // أول فتح في الجلسة = نبدأ من شاشة الإعدادات (التحديث وسط اللعب يرجعك للوحة مباشرة)
@@ -1941,6 +1979,7 @@
   const SPLASHES = {
     letters: { tiles: ["ح", "ر", "و", "ف"], tag: "جاوب صح، خذ الخلية، وكمّل طريقك", bg: LETTERS },
     sj: { tiles: ["س", "ج", "؟"], tag: "ست فئات، وأسئلة بنقاط… مين الأذكى؟", bg: ["س", "ج", "؟", "؟", "٢٠٠", "٤٠٠", "٦٠٠"] },
+    feud: { tiles: ["٣٨", "✗", "٢٤"], tag: "وش أشهر جواب عند الناس؟", bg: ["٣٨", "٢٤", "١٨", "؟", "✗", "١٢", "٤٢"] },
     home: { tiles: ["ي", "ل", "ا"], tag: "مسابقات ودق الاستديو", bg: LETTERS },
   };
   let splashBusy = false;
@@ -2011,9 +2050,10 @@
   // ضغط بطاقة اللعبة: شاشة افتتاحها ثم إعداداتها
   $("#homeLetters").onclick = () => { markSession(); playSplash("letters", () => pickGame("letters")); };
   $("#homeSj").onclick = () => { markSession(); playSplash("sj", () => pickGame("sj")); };
+  $("#homeFeud").onclick = () => { markSession(); playSplash("feud", () => pickGame("feud")); };
   if (playerOnly) playSplash("home");
-  setActive(activeGame === "sj" && SJ && SJ.hasGame() ? "sj" : "letters");
-  if (activeGame === "sj") {
+  setActive(EXT[activeGame] && EXT[activeGame].hasGame() ? activeGame : "letters");
+  if (activeGame !== "letters") {
     if (newSession && !playerOnly) openHome();
   } else if (game) {
     renderBoard(true);
@@ -2027,5 +2067,5 @@
     if (!playerOnly) openHome();
   }
   // رابط مباشر للعبة: #sj أو #letters يفتح بطاقتها على طول
-  { const h = location.hash; if (!playerOnly && !$("#home").hidden && (h === "#sj" || h === "#letters")) $(h === "#sj" ? "#homeSj" : "#homeLetters").click(); }
+  { const h = location.hash; if (!playerOnly && !$("#home").hidden && (h === "#sj" || h === "#letters" || h === "#feud")) $(h === "#sj" ? "#homeSj" : h === "#feud" ? "#homeFeud" : "#homeLetters").click(); }
 })();

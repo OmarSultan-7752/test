@@ -285,6 +285,9 @@
     }
     tickTimer();
 
+    // أشهر جواب: لوحة الإجابات
+    if (s.g === "feud" && s.fd && typeof s.fd === "object") { plRenderFeud(s, teams, mine); return; }
+    { const f = $("#plFeud"); if (f) f.hidden = true; }
     // سين جيم: لوحة الفئات والسؤال (بدون جرس)
     if (s.g === "sj" && s.sj && typeof s.sj === "object") { plRenderSj(s, teams, mine); return; }
     { const lg = $(".player-top .logo"); if (lg) lg.textContent = "حروف"; document.body.dataset.world = "letters"; }
@@ -385,10 +388,69 @@
     btn.disabled = mode !== "armed";
   }
 
+  function plRenderFeud(s, teams, mine) {
+    const fd = s.fd;
+    const lg = $(".player-top .logo"); if (lg) lg.textContent = "أشهر جواب";
+    document.body.dataset.world = "feud";
+    $("#plBoard").toggleAttribute("hidden", true);
+    $("#plSj").hidden = true; $("#plWheel").hidden = true; $("#plQ").hidden = true; $("#plFx").hidden = true;
+    $("#plSabMenu").hidden = true; pl.sbKey = ""; pl.boardKey = ""; pl.sjKey = "";
+    $("#plConn").textContent = "🟢 متصل";
+    const box = $("#plFeud");
+    box.hidden = false;
+    const key = JSON.stringify(fd);
+    if (key !== pl.fdKey) {
+      const prev = pl.fdPrev || { rev: 0, st: 0 };
+      const answers = Array.isArray(fd.a) ? fd.a.slice(0, 8) : [];
+      const rev = answers.filter((x) => x && x[2]).length;
+      pl.fdKey = key;
+      box.innerHTML = "";
+      const top = document.createElement("div"); top.className = "pf-top";
+      const rd = document.createElement("span"); rd.textContent = `الجولة ${+fd.rd || 1} من ${+fd.rt || 1}` + (+fd.m > 1 ? ` · ×${+fd.m}` : "");
+      const bk = document.createElement("b"); bk.textContent = `الرصيد ${+fd.bk || 0}`;
+      top.append(rd, bk);
+      const q = document.createElement("div"); q.className = "pf-q"; q.textContent = clean(fd.q, 120);
+      const st = document.createElement("div"); st.className = "pf-st";
+      for (let i = 0; i < 3; i++) { const x = document.createElement("i"); x.textContent = "✗"; if (i < (+fd.st || 0)) x.className = "on"; st.append(x); }
+      const ln = document.createElement("div"); ln.className = "pf-line";
+      const c = +fd.c;
+      ln.textContent = clean(s.msg, 90);
+      if (c === 0 || c === 1) ln.dataset.t = String(c);
+      const list = document.createElement("div"); list.className = "pf-list";
+      answers.forEach((x, i) => {
+        const row = document.createElement("div");
+        const shown = !!(x && x[2]);
+        const out = !shown && x && x[0];       // ظهرت بعد انتهاء الجولة
+        row.className = "pf-row" + (shown ? " on" : out ? " miss" : "");
+        const n = document.createElement("span"); n.className = "pf-n"; n.textContent = String(i + 1);
+        const t = document.createElement("span"); t.className = "pf-t"; t.textContent = shown || out ? clean(x[0], 24) : "• ".repeat(Math.max(2, Math.min(6, Math.round((+x[3] || 4) / 2)))).trim();
+        const p = document.createElement("span"); p.className = "pf-p"; p.textContent = shown || out ? String(+x[1] || 0) : "";
+        row.append(n, t, p);
+        list.append(row);
+      });
+      box.append(top, q, st, ln, list);
+      if (+fd.w === 0 || +fd.w === 1) { const w = document.createElement("div"); w.className = "pf-win"; w.textContent = clean(fd.ls, 80); box.append(w); }
+      if (ctx.sound) {
+        if (rev > prev.rev && +fd.rd === prev.rd) ctx.sound("correct");
+        else if ((+fd.st || 0) > prev.st && +fd.rd === prev.rd) { ctx.sound("wrong"); try { navigator.vibrate && navigator.vibrate([100, 50, 100]); } catch (_) {} }
+        else if (+fd.w === 0 || +fd.w === 1) { if (prev.w !== +fd.w || prev.rd !== +fd.rd) ctx.sound("win"); }
+      }
+      pl.fdPrev = { rev, st: +fd.st || 0, rd: +fd.rd, w: +fd.w };
+    }
+    const sc = Array.isArray(s.sc) ? s.sc : [0, 0];
+    $("#psN0").textContent = teams[0].n; $("#psS0").textContent = sc[0] || 0;
+    $("#psN1").textContent = teams[1].n; $("#psS1").textContent = sc[1] || 0;
+    const bx = $("#plBuzz");
+    bx.dataset.mode = "idle";
+    $("#plBtn").hidden = true; $("#plBtn").disabled = true;
+    $("#plStatus").textContent = "";   // الرسالة تظهر داخل لوحة اللعبة
+  }
+
   const SJ_ROWS = [200, 200, 400, 400, 600, 600];
   const SJ_COLS = ["#ff4fa3", "#37e0ff", "#ffc94d", "#6cf08a", "#a98bff", "#ff8a5c"];
   function plRenderSj(s, teams, mine) {
     const sj = s.sj;
+    { const f = $("#plFeud"); if (f) f.hidden = true; }
     const lg = $(".player-top .logo"); if (lg) lg.textContent = "سين جيم";
     document.body.dataset.world = "sj";
     $("#plBoard").toggleAttribute("hidden", true);
@@ -602,7 +664,7 @@
 
   function plLeave() {
     clearInterval(pl.tick); clearTimeout(pl.waitTimer); clearTimeout(pl.failTimer);
-    pl.everHost = false; pl.tm = null; pl.tmKey = ""; pl.lastMode = ""; pl.sjKey = ""; pl.sjQ = ""; pl.sjMine = -1; pl.sjOpp = -1;
+    pl.everHost = false; pl.tm = null; pl.tmKey = ""; pl.lastMode = ""; pl.sjKey = ""; pl.sjQ = ""; pl.sjMine = -1; pl.sjOpp = -1; pl.fdKey = ""; pl.fdPrev = null;
     if (pl.off) { try { pl.off(); } catch (_) {} pl.off = null; }
     if (pl.ns) {
       quiet(pl.ns.presence({ app: null, role: null, code: null, name: null, team: null, buzz: null }));
