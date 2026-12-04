@@ -2210,3 +2210,38 @@ body[data-world="feud"] .player { background: radial-gradient(900px 500px at 50%
 .pf-bid .pf-bt { font-weight: 800; color: #ffe9b0; font-size: 17px; }
 .pf-bid .pf-bn { font-family: "Changa", sans-serif; font-weight: 800; font-size: 72px; line-height: 1.1; color: #ffd36a; }
 .pf-bid .pf-bl { font-weight: 800; color: #bfe9e4; }
+
+/* شاشة افتتاح الاستديو (ودق = المطر) */
+.splash-tag { white-space: pre-line; line-height: 1.7; }
+.splash[data-game="studio"] {
+  background:
+    radial-gradient(900px 600px at 50% 35%, #12527a 0%, transparent 65%),
+    radial-gradient(700px 500px at 90% 100%, rgba(34, 211, 166, .18), transparent 60%),
+    #050f1c;
+}
+.splash[data-game="studio"] .sb { bottom: auto; top: -140px; animation-name: sbFall; font-family: var(--f-display); }
+@keyframes sbFall {
+  0% { transform: translateY(0) rotate(0); opacity: 0; }
+  12% { opacity: var(--o); }
+  88% { opacity: var(--o); }
+  100% { transform: translateY(118vh) rotate(var(--r)); opacity: 0; }
+}
+.splash[data-game="studio"] .st { clip-path: none; height: var(--s); border-radius: 50%; background: linear-gradient(160deg, #a5e6ff, #36b6f0 55%, #1262a8); box-shadow: 0 14px 40px rgba(54, 182, 240, .45); }
+.splash[data-game="studio"] .st:nth-child(2) { background: linear-gradient(160deg, #b8f5e6, #22d3a6 55%, #0c7a60); box-shadow: 0 14px 40px rgba(34, 211, 166, .4); }
+.splash[data-game="studio"] .st:nth-child(3) { background: linear-gradient(160deg, #ffe9a8, #ffc94d 55%, #b27a12); box-shadow: 0 14px 40px rgba(255, 201, 77, .4); }
+.splash[data-game="studio"] .st b { font-family: var(--f-ruqaa); color: #fff; }
+.splash[data-game="studio"] .splash-tag { color: #cfeeff; font-size: clamp(16px, 4.2vw, 22px); }
+
+/* شاشة افتتاح المشاركين */
+.splash[data-game="join"] {
+  background:
+    radial-gradient(900px 600px at 50% 40%, #0e6b5c 0%, transparent 65%),
+    radial-gradient(700px 500px at 10% 100%, rgba(54, 182, 240, .2), transparent 60%),
+    #04141a;
+}
+.splash[data-game="join"] .st { clip-path: none; height: var(--s); width: calc(var(--s) * 1.1); border-radius: 26px; background: linear-gradient(160deg, #8bf0d4, #22d3a6 55%, #0c7a60); box-shadow: 0 14px 40px rgba(34, 211, 166, .4); }
+.splash[data-game="join"] .st:nth-child(2) { background: linear-gradient(160deg, #ffe9a8, #ffc94d 55%, #b27a12); box-shadow: 0 14px 40px rgba(255, 201, 77, .4); }
+.splash[data-game="join"] .st:nth-child(3) { background: linear-gradient(160deg, #a5e6ff, #36b6f0 55%, #1262a8); box-shadow: 0 14px 40px rgba(54, 182, 240, .4); }
+.splash[data-game="join"] .st b { font-family: "Changa", var(--f-display); font-weight: 800; font-size: calc(var(--s) * .5); color: #06241d; }
+.splash[data-game="join"] .st:nth-child(1) b, .splash[data-game="join"] .st:nth-child(3) b { font-size: calc(var(--s) * .55); }
+.splash[data-game="join"] .splash-tag { color: #c9fff0; }

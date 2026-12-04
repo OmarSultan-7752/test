@@ -1988,7 +1988,10 @@
     letters: { tiles: ["ح", "ر", "و", "ف"], tag: "جاوب صح، خذ الخلية، وكمّل طريقك", bg: LETTERS },
     sj: { tiles: ["س", "ج", "؟"], tag: "ست فئات، وأسئلة بنقاط… مين الأذكى؟", bg: ["س", "ج", "؟", "؟", "٢٠٠", "٤٠٠", "٦٠٠"] },
     feud: { tiles: ["٣٨", "✗", "٢٤"], tag: "وش أشهر جواب عند الناس؟", bg: ["٣٨", "٢٤", "١٨", "؟", "✗", "١٢", "٤٢"] },
-    home: { tiles: ["ي", "ل", "ا"], tag: "مسابقات ودق الاستديو", bg: LETTERS },
+    // رابط الاستديو العام: قطرات المطر (ودق = المطر)
+    studio: { tiles: ["و", "د", "ق"], tag: "مسابقات ودق الاستديو\nألعاب العيلة والأصحاب في مكان واحد", bg: ["💧", "💧", "•", "💧", "و", "د", "ق"] },
+    // رابط المشاركين: دخول بالرمز من الجوال
+    join: { tiles: ["📱", "٦٠٥", "🔔"], tag: "ادخل الرمز وانضم لفريقك", bg: ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "📱", "🔔"] },
   };
   let splashBusy = false;
   function playSplash(kind, done) {
@@ -2059,7 +2062,8 @@
   $("#homeLetters").onclick = () => { markSession(); playSplash("letters", () => pickGame("letters")); };
   $("#homeSj").onclick = () => { markSession(); playSplash("sj", () => pickGame("sj")); };
   $("#homeFeud").onclick = () => { markSession(); playSplash("feud", () => pickGame("feud")); };
-  if (playerOnly) playSplash("home");
+  if (playerOnly) playSplash("join");
+  else if (newSession && !["#sj", "#letters", "#feud"].includes(location.hash)) playSplash("studio");
   setActive(EXT[activeGame] && EXT[activeGame].hasGame() ? activeGame : "letters");
   if (activeGame !== "letters") {
     if (newSession && !playerOnly) openHome();
