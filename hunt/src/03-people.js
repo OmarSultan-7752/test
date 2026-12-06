@@ -23,7 +23,22 @@ function route(c, node) {
   const from = nearestNode(c.x, c.z), p = dijkstra(from, node);
   // a hunter standing between two nodes must not walk back to the nearer one first
   if (c.role === 'hunter' && p.length > 1) { const n1 = NODES[p[0]], n2 = NODES[p[1]]; if (Math.hypot(c.x - n2.x, c.z - n2.z) < Math.hypot(n1.x - n2.x, n1.z - n2.z)) p.shift(); }
-  return p.map((n, idx) => { const j = idx === 0 || idx === p.length - 1 || c.role === 'hunter' ? 0 : 0.35; return [NODES[n].x + (j ? rnd(-j, j) : 0), NODES[n].z + (j ? rnd(-j, j) : 0)]; });
+  // drift off the exact node spot so nobody walks on rails, as far as the open floor allows
+  const pts = p.map((n, idx) => {
+    let x = NODES[n].x, z = NODES[n].z;
+    if (idx > 0 && idx < p.length - 1 && c.role !== 'hunter') {
+      const J = JIT[n];
+      for (let k = 0; k < 4; k++) { const f = 1 - k * 0.3, ox = rnd(-J.jx, J.jx) * f, oz = rnd(-J.jz, J.jz) * f; if (pointFree(x + ox, z + oz, 0.5)) { x += ox; z += oz; break; } }
+    }
+    return [x, z];
+  });
+  // cut corners: skip every waypoint that has a clear straight line to a later one
+  const out = []; let cx = c.x, cz = c.z, i = 0;
+  while (i < pts.length) {
+    let j = i; for (let k = pts.length - 1; k > i; k--) if (segClear(cx, cz, pts[k][0], pts[k][1], 0.42)) { j = k; break; }
+    out.push(pts[j]); cx = pts[j][0]; cz = pts[j][1]; i = j + 1;
+  }
+  return out;
 }
 function say(c, tex, dur = 2.2) { c.say = dur; c.bub.material.map = tex; c.bub.material.needsUpdate = true; }
 
@@ -49,19 +64,30 @@ function removeChars() { for (const c of chars) { scene.remove(c.g); scene.remov
 /* ---- what an employee does next ---- */
 function planTask(c) {
   if (c.role === 'hunter') return planHunter(c);
-  const r = rng(); let errand = r < 0.3 ? 'print' : r < 0.5 ? 'coffee' : r < 0.62 ? 'water' : r < 0.7 ? 'cabinet' : r < 0.78 ? 'snack' : 'work';
+  const r = rng(); let errand = r < 0.26 ? 'print' : r < 0.44 ? 'coffee' : r < 0.54 ? 'water' : r < 0.61 ? 'cabinet' : r < 0.68 ? 'snack' : r < 0.82 ? 'roam' : 'work';
   if (c.isImp && c.tell.wander && rng() < 0.4) errand = 'wander';
   const steps = [];
   if (errand === 'work') steps.push({ k: 'work', t: rnd(6, 12) });
   else if (errand === 'wander') steps.push({ k: 'stand' }, { k: 'go', node: ri(0, NODES.length - 1), odd: true }, { k: 'wait', t: rnd(1.0, 1.8), odd: true }, { k: 'seat' }, { k: 'work', t: rnd(2, 5) });
-  else {
-    const P0 = POI[errand], noPaper = errand === 'print' && c.isImp && c.tell.noPrint;
-    steps.push({ k: 'work', t: rnd(4, 9) }, { k: 'stand' }, { k: 'go', node: P0.node }, { k: 'wait', t: rnd(2, 3.4), face: P0.at, legit: true, poi: errand });
+  else if (errand === 'roam') {
+    // stretch the legs: an open spot somewhere in the office, a short phone call or a think, then back
+    const sp = freeSpot(), a = rng() * Math.PI * 2;
+    if (!sp) steps.push({ k: 'work', t: rnd(6, 12) });
+    else steps.push({ k: 'work', t: rnd(3, 7) }, { k: 'stand' }, { k: 'go', node: sp.node, off: sp.off }, { k: 'wait', t: rnd(2, 4.5), legit: true, face: [sp.x + Math.sin(a) * 4, sp.z + Math.cos(a) * 4], say: pick(['📞', '🤔', '😌', '💡']) }, { k: 'seat' }, { k: 'work', t: rnd(3, 6) });
+  } else {
+    const P0 = POI[errand], noPaper = errand === 'print' && c.isImp && c.tell.noPrint, off = spotNear(P0.node, 0.7);
+    steps.push({ k: 'work', t: rnd(4, 9) }, { k: 'stand' }, { k: 'go', node: P0.node, off }, { k: 'wait', t: rnd(2, 3.4), face: P0.at, legit: true, poi: errand });
     if (noPaper) steps.push({ k: 'sus', v: 0.75 }); else steps.push({ k: 'carry', item: P0.item });
     steps.push({ k: 'seat' }, { k: 'work', t: rnd(3, 6) }, { k: 'drop' });
   }
   c.steps = steps;
 }
+function planHunter(c) {
+  const pois = Object.values(POI).map(p => p.node), r = rng(), hall = NODES.map((n, i) => i).filter(i => Math.abs(NODES[i].x) <= 12), node = r < 0.25 ? pick(pois) : r < 0.85 ? pick(hall) : ri(0, NODES.length - 1);
+  const sp = rng() < 0.5 ? freeSpot() : null;
+  c.steps = sp ? [{ k: 'go', node: sp.node, off: sp.off }, { k: 'scan', t: rnd(1.4, 2.6) }] : [{ k: 'go', node, off: spotNear(node, 1.2) }, { k: 'scan', t: rnd(1.4, 2.6) }];
+}
+
 function planHunter(c) {
   const pois = Object.values(POI).map(p => p.node), r = rng(), hall = NODES.map((n, i) => i).filter(i => Math.abs(NODES[i].x) <= 12), node = r < 0.25 ? pick(pois) : r < 0.85 ? pick(hall) : ri(0, NODES.length - 1);
   c.steps = [{ k: 'go', node }, { k: 'scan', t: rnd(1.4, 2.6) }];
@@ -149,6 +175,7 @@ function update(c, dt) {
     } else if (st.k === 'wait') {
       st.t -= dt; legit = !!st.legit; odd = st.odd ? 1 : 0;
       if (st.face) c.yawT = Math.atan2(st.face[0] - c.x, st.face[1] - c.z);
+      if (st.say && !st.said) { st.said = 1; say(c, bubbleTex(st.say), 2.4); }
       if (st.poi === 'print') G_.printing = true;
       if (st.t <= 0) c.steps.shift();
     } else if (st.k === 'chat') {
@@ -179,7 +206,11 @@ function update(c, dt) {
 function walk(c, st, dt) {
   if (c.isImp && c.tell.freeze && c.role === 'npc') { c.nextFreeze -= dt; if (c.nextFreeze <= 0) { c.frozen = rnd(1.4, 2.4) * (0.6 + c.tell.freeze); c.nextFreeze = rnd(5, 9) / (0.4 + c.tell.freeze); return false; } }
   if (!st.path.length) return false;
-  const [tx, tz] = st.path[0], dx = tx - c.x, dz = tz - c.z, d = Math.hypot(dx, dz), step = c.speed * dt;
+  if (st.v === undefined) st.v = c.role === 'npc' ? rnd(0.92, 1.08) : 1;
+  let [tx, tz] = st.path[0], dx = tx - c.x, dz = tz - c.z, d = Math.hypot(dx, dz);
+  // round the corner instead of stopping on the waypoint
+  if (st.path.length > 1 && d < 0.8 && segClear(c.x, c.z, st.path[1][0], st.path[1][1], 0.4)) { st.path.shift(); [tx, tz] = st.path[0]; dx = tx - c.x; dz = tz - c.z; d = Math.hypot(dx, dz); }
+  const step = c.speed * st.v * dt;
   if (d <= step) { c.x = tx; c.z = tz; st.path.shift(); } else { c.x += dx / d * step; c.z += dz / d * step; c.yawT = Math.atan2(dx, dz); }
   return true;
 }

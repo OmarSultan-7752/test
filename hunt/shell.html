@@ -35,6 +35,10 @@ button { font: inherit; color: inherit; }
 .rb { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--panel2); background: rgba(42, 26, 61, .85); color: var(--ink); font-size: 1.25rem; cursor: pointer; display: grid; place-items: center; box-shadow: 0 4px 0 rgba(0,0,0,.28); }
 .rb:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.28); }
 .rb:disabled { opacity: .45; }
+#card .acts { display: grid; gap: 6px; }
+#card .acts .big { padding: 6px 14px; font-size: 1rem; }
+#card .acts .big.on { background: var(--yellow); color: #3a2800; border-bottom-color: #c99500; }
+.rb.on { background: var(--yellow); color: #3a2800; border-color: #ffb800; }
 #hintBtn { background: var(--yellow); border-color: #ffb800; color: #3a2800; }
 
 #card { position: absolute; inset-inline: max(12px, env(safe-area-inset-left, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px)); max-width: 460px; margin-inline: auto; background: var(--panel); border: 4px solid var(--panel2); border-radius: 22px; padding: 12px 14px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; box-shadow: 0 6px 0 rgba(0,0,0,.3); animation: pop .18s ease-out; }
@@ -99,6 +103,7 @@ button { font: inherit; color: inherit; }
   <div id="ctl" hidden>
     <button class="rb" id="bHint" aria-label="تلميح" style="background:var(--yellow);border-color:#ffb800;color:#3a2800">💡</button>
     <button class="rb" id="bL" aria-label="دوّر لليسار">↺</button><button class="rb" id="bR" aria-label="دوّر لليمين">↻</button>
+    <button class="rb" id="bSlow" aria-label="تباطؤ (Shift)" title="تباطؤ (Shift)">🐢</button>
     <button class="rb" id="bIn" aria-label="قرّب">＋</button><button class="rb" id="bOut" aria-label="بعّد">－</button>
   </div>
   <div id="hideui" hidden>

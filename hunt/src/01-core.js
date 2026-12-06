@@ -113,6 +113,42 @@ function resolveMove(c, r) {
   }
 }
 
+/* free movement helpers: can a body of radius r stand here / walk straight from a to b? */
+const pointFree = (x, z, r) => x > -26.2 && x < 26.2 && z > -10.3 && z < 10.3 && !COLL.some(b => x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r);
+function segClear(x0, z0, x1, z1, r) {
+  const dx = x1 - x0, dz = z1 - z0;
+  for (const b of COLL) {
+    let t0 = 0, t1 = 1, hit = true;
+    const ps = [-dx, dx, -dz, dz], qs = [x0 - (b.x0 - r), (b.x1 + r) - x0, z0 - (b.z0 - r), (b.z1 + r) - z0];
+    for (let i = 0; i < 4 && hit; i++) {
+      const p = ps[i], q = qs[i];
+      if (p === 0) { if (q < 0) hit = false; }
+      else { const t = q / p; if (p < 0) { if (t > t1) hit = false; else if (t > t0) t0 = t; } else { if (t < t0) hit = false; else if (t < t1) t1 = t; } }
+    }
+    if (hit) return false;
+  }
+  return true;
+}
+/* how far a walker may drift off a node's exact spot (aisles are wide, desk lanes are tight) */
+const JIT = NODES.map(n => Math.abs(n.x) >= SIDE_X ? { jx: 0, jz: n.z === 0 ? 1.0 : 0.3 } : n.z === 0 ? { jx: 0.7, jz: 1.5 } : n.x === 0 ? { jx: 1.2, jz: 0.5 } : { jx: 0.5, jz: 0.3 });
+const nearChair = (x, z, d) => SEATS.some(s => Math.hypot(s.x - x, s.z - z) < d);
+/* a random open spot you can walk to in a straight line from a node (or null) */
+function spotNear(node, rad) {
+  const n = NODES[node];
+  for (let i = 0; i < 14; i++) {
+    const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * rad, x = n.x + Math.cos(a) * d, z = n.z + Math.sin(a) * d;
+    if (pointFree(x, z, 0.55) && !nearChair(x, z, 0.95) && segClear(n.x, n.z, x, z, 0.4)) return [x - n.x, z - n.z];
+  }
+  return null;
+}
+function freeSpot() {
+  for (let i = 0; i < 40; i++) {
+    const x = (rng() * 2 - 1) * 24, z = (rng() * 2 - 1) * 9, nd = nearestNode(x, z), n = NODES[nd];
+    if (pointFree(x, z, 0.7) && !nearChair(x, z, 1.1) && segClear(n.x, n.z, x, z, 0.4)) return { node: nd, off: [x - n.x, z - n.z], x, z };
+  }
+  return null;
+}
+
 /* which part of the building a point is in, and whether two people can see each other (walls block sight except through the doorways) */
 const region = x => x < -HALL ? -1 : x > HALL ? 1 : 0;
 const canSee = (a, b) => region(a.x) === region(b.x) || (Math.abs(a.z) < 2.6 && Math.abs(b.z) < 2.6);

@@ -1,7 +1,7 @@
 /* ================= scene: renderer objects, materials, the office ================= */
 const canvas = $('#gl');
 let renderer = null, scene, camera, ring, hintRings = [], hitMeshes = [];
-const camS = { yaw: 0, pitch: 0.72, zoom: 1.0, tx: 0, tz: 0.4, goalX: 0, goalZ: 0.4 };
+const camS = { yaw: 0, pitch: 0.72, zoom: 1.0, zoomT: 1.0, vx: 0, vz: 0, tx: 0, tz: 0.4, goalX: 0, goalZ: 0.4 };
 const MAT = {};
 const mat = (c, o = {}) => { const k = c + JSON.stringify(o); return MAT[k] || (MAT[k] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, metalness: 0, ...o })); };
 const GEO = {};

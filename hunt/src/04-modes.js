@@ -68,9 +68,9 @@ function director(dt) {
     const free = shuffle(MEET.filter(i => !seatOcc[i])), people = take(Math.min(free.length, ri(3, 4))), T = rnd(10, 15);
     people.forEach((c, k) => { c.steps = [{ k: 'stand' }, { k: 'seat', seat: free[k] }, { k: 'work', mode: 'talk', t: T }, { k: 'stand' }, { k: 'seat' }, { k: 'work', t: rnd(3, 6) }]; });
   } else if (r < 0.75) {
-    const [a, b] = take(2), n = nodeAt[key(pick([-7, -3.5, 3.5, 7]), 0)], T = rnd(5, 8);
-    a.steps = [{ k: 'stand' }, { k: 'go', node: n, off: [-0.6, 0] }, { k: 'chat', t: T, with: b }, { k: 'seat' }, { k: 'work', t: rnd(3, 6) }];
-    b.steps = [{ k: 'stand' }, { k: 'go', node: n, off: [0.6, 0] }, { k: 'chat', t: T, with: a }, { k: 'seat' }, { k: 'work', t: rnd(3, 6) }];
+    const [a, b] = take(2), n = nodeAt[key(pick([-7, -3.5, 3.5, 7]), 0)], T = rnd(5, 8), zo = rnd(-1.1, 1.1), xo = rnd(-0.9, 0.9);
+    a.steps = [{ k: 'stand' }, { k: 'go', node: n, off: [xo - 0.6, zo] }, { k: 'chat', t: T, with: b }, { k: 'seat' }, { k: 'work', t: rnd(3, 6) }];
+    b.steps = [{ k: 'stand' }, { k: 'go', node: n, off: [xo + 0.6, zo] }, { k: 'chat', t: T, with: a }, { k: 'seat' }, { k: 'work', t: rnd(3, 6) }];
   } else {
     const free = shuffle(LOUNGE.filter(i => !seatOcc[i])), people = take(Math.min(free.length, ri(1, 2)));
     people.forEach((c, k) => { c.steps = [{ k: 'stand' }, { k: 'seat', seat: free[k] }, { k: 'work', mode: 'rest', t: rnd(9, 14) }, { k: 'stand' }, { k: 'seat' }, { k: 'work', t: rnd(3, 6) }]; });
@@ -87,15 +87,15 @@ const saveBest = () => { try { localStorage.setItem('dakhil-best-' + G_.mode, St
 function startGame(mode) { G_.mode = mode; G_.total = 0; startRound(0); }
 function startRound(i) {
   G_.round = i; const R = rounds()[i];
-  G_.state = 'play'; G_.timeMax = G_.time = R.time; G_.hintUsed = false; G_.sel = null; G_.reveal = 0; G_.focus = null; G_.lost = false; G_.why = '';
+  G_.state = 'play'; G_.timeMax = G_.time = R.time; G_.hintUsed = false; G_.sel = null; G_.slow = false; G_.follow = false; camS.vx = camS.vz = 0; G_.reveal = 0; G_.focus = null; G_.lost = false; G_.why = '';
   P.keys = {}; P.joy.x = P.joy.y = 0; P.busy = 0; P.tween = null; P.carryT = 0; DIR.t = 15;
   if (G_.mode === 'hunt') {
     spawnHunt(R.total, R.hiders, R.tells); G_.hearts = 3; G_.left = R.hiders; G_.ready = 1.4;
-    camS.goalX = camS.tx = 0; camS.goalZ = camS.tz = 0.4; camS.zoom = 1.0; camS.yaw = 0;
+    camS.goalX = camS.tx = 0; camS.goalZ = camS.tz = 0.4; camS.zoom = camS.zoomT = 1.0; camS.yaw = 0;
     banner(`الجولة ${i + 1} من ${rounds().length}<small>${R.total} موظف… ${R.hiders > 1 ? R.hiders + ' منهم متنكرين' : 'واحد منهم متنكّر'}. ${R.tip}</small>`, 2600);
   } else {
     spawnHide(R); G_.attempts = R.attempts; G_.friendsTotal = G_.friendsAlive = R.friends; G_.ready = 3.2; G_.thr = 0.32;
-    camS.yaw = 0; camS.zoom = 0.8; camS.goalX = camS.tx = player.x; camS.goalZ = camS.tz = player.z;
+    camS.yaw = 0; camS.zoom = camS.zoomT = 0.8; camS.goalX = camS.tx = player.x; camS.goalZ = camS.tz = player.z;
     banner(`الجولة ${i + 1} من ${rounds().length}<small>أنت وأصدقاؤك (الأخضر) متنكرين بين الموظفين. ${R.tip}</small>`, 3000);
   }
   $('#menu').hidden = true; $('#hud').hidden = false; $('#card').hidden = true; $('#tag').hidden = true;
@@ -126,10 +126,12 @@ function hudHide() {
 function select(c) {
   if (G_.state !== 'play' || G_.mode !== 'hunt') return;
   G_.sel = c; sfx.pick();
-  if (!c) { $('#card').hidden = true; $('#tag').hidden = true; ring.visible = false; return; }
+  if (!c) { $('#card').hidden = true; $('#tag').hidden = true; ring.visible = false; G_.follow = false; return; }
   $('#card').hidden = false;
-  $('#card').innerHTML = `<span class="sw" style="background:${colHex(c.lk.shirt)}"></span><div><b>${c.name}</b><span>قميص ${SHIRT_NAME[c.lk.shirt] || ''} · هل هذا هو المتنكّر؟</span></div><button class="big" id="bAcc">اتّهمه 🔎</button>`;
+  $('#card').innerHTML = `<span class="sw" style="background:${colHex(c.lk.shirt)}"></span><div><b>${c.name}</b><span>قميص ${SHIRT_NAME[c.lk.shirt] || ''} · هل هذا هو المتنكّر؟</span></div><div class="acts"><button class="big" id="bAcc">اتّهمه 🔎</button><button class="big ghost" id="bFol">🎯 تتبّع</button></div>`;
   $('#bAcc').onclick = () => accuse(c);
+  const fol = $('#bFol'), setFol = () => { fol.classList.toggle('on', !!G_.follow); fol.textContent = G_.follow ? '🎯 يتتبّع' : '🎯 تتبّع'; };
+  fol.onclick = () => { G_.follow = !G_.follow; setFol(); }; setFol();
 }
 function accuse(c) {
   if (G_.state !== 'play' || G_.mode !== 'hunt' || !c || c.out) return;
@@ -213,9 +215,10 @@ function showMenu() {
 /* ---- the simulation step ---- */
 function step(dt) {
   G_.printing = false;
-  director(dt);
-  for (const c of chars) update(c, dt);
-  updateHunters(dt);
+  const wdt = G_.mode === 'hunt' && G_.state === 'play' && (G_.slow || P.keys.Shift) ? dt * 0.4 : dt;      // slow motion slows the people, not the clock
+  director(wdt);
+  for (const c of chars) update(c, wdt);
+  updateHunters(wdt);
   if (G_.state === 'play') {
     if (G_.ready > 0) G_.ready -= dt;
     else {
