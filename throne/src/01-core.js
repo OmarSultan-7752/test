@@ -1,5 +1,5 @@
 /* ================= core: constants, data, helpers ================= */
-const W = 72, H = 48, TILE = 20;
+const W = 72, H = 48, TILE = 24;
 const P = 5, BAND = 6, REB = 7; // factions: 0-4 kingdoms, 5 player, 6 bandits, 7 rebels
 const SAVE_KEY = 'throne-road-save-v2';
 

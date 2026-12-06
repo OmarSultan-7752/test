@@ -1,7 +1,7 @@
 /* ================= rendering: terrain layer, flat + tilted camera, sprites, input ================= */
 const cam = { x: W / 2, y: H / 2, s: 13, tilt: false };
 const view = { w: 360, h: 600, dpr: 1 };
-let cv = null, ctx = null, terr = null;
+let cv = null, ctx = null, terr = null, terrD = null;
 const MARK = []; // markers injected by the UI: {x, y, ic}
 let MTARGET = null; // current mission target {x, y}
 let onUserPan = null; // called when the player drags the map by hand
@@ -62,6 +62,10 @@ function buildTerrain() {
       else if (o >= 0 && G.owner[ny * W + nx] !== o) { c.strokeStyle = facColor(o); c.globalAlpha = 0.9; c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke(); c.globalAlpha = 1; }
     }
   }
+  // second layer: the same ground with trees, hills and mountains baked in, so the flat view draws two images per frame instead of thousands of shapes
+  if (!terrD) { terrD = document.createElement('canvas'); terrD.width = terr.width; terrD.height = terr.height; }
+  const d = terrD.getContext('2d'); d.clearRect(0, 0, terrD.width, terrD.height); d.drawImage(terr, 0, 0);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const t = m[y * W + x]; if (t >= T.FOREST || (t === T.SAND && hash2(x, y, 3) > 0.62)) drawDecor(d, x * TILE + TILE / 2, y * TILE + TILE / 2, TILE, x, y, t); }
   G.dirty = false;
 }
 
@@ -117,20 +121,20 @@ function drawArmy(a, sx, sy, now) {
   if (a.owner === BAND && !a.caravan) { ctx.font = `${r}px sans-serif`; ctx.fillText('☠', 0, -r * 2.75); }
   ctx.restore();
 }
-function drawTree(x, y, u, shade) {
-  ctx.fillStyle = '#4a3a22'; ctx.fillRect(x - u * 0.04, y - u * 0.08, u * 0.08, u * 0.1);
-  ctx.fillStyle = shade; ctx.beginPath(); ctx.moveTo(x - u * 0.2, y - u * 0.06); ctx.lineTo(x, y - u * 0.5); ctx.lineTo(x + u * 0.2, y - u * 0.06); ctx.closePath(); ctx.fill();
+function drawTree(c, x, y, u, shade) {
+  c.fillStyle = '#4a3a22'; c.fillRect(x - u * 0.04, y - u * 0.08, u * 0.08, u * 0.1);
+  c.fillStyle = shade; c.beginPath(); c.moveTo(x - u * 0.2, y - u * 0.06); c.lineTo(x, y - u * 0.5); c.lineTo(x + u * 0.2, y - u * 0.06); c.closePath(); c.fill();
 }
-function drawDecor(tx, ty, t) {
-  const [sx, sy] = proj(tx + 0.5, ty + 0.5), u = cam.s, h = hash2(tx, ty, 3), h2 = hash2(tx, ty, 11);
-  if (t === T.FOREST) { drawTree(sx - u * 0.18, sy + u * 0.05, u, '#2f6b3c'); drawTree(sx + u * 0.16, sy - u * 0.02, u, '#3a7d45'); if (h > 0.4) drawTree(sx, sy + u * 0.17, u, '#2a6236'); }
-  else if (t === T.HILL) { ctx.fillStyle = 'rgba(95,86,52,.55)'; ctx.beginPath(); ctx.ellipse(sx - u * 0.12, sy + u * 0.08, u * 0.3, u * 0.17, 0, Math.PI, 0); ctx.fill(); ctx.beginPath(); ctx.ellipse(sx + u * 0.18, sy + u * 0.14, u * 0.24, u * 0.13, 0, Math.PI, 0); ctx.fill(); }
+function drawDecor(c, sx, sy, u, tx, ty, t) {
+  const h = hash2(tx, ty, 3), h2 = hash2(tx, ty, 11);
+  if (t === T.FOREST) { drawTree(c, sx - u * 0.18, sy + u * 0.05, u, '#2f6b3c'); drawTree(c, sx + u * 0.16, sy - u * 0.02, u, '#3a7d45'); if (h > 0.4) drawTree(c, sx, sy + u * 0.17, u, '#2a6236'); }
+  else if (t === T.HILL) { c.fillStyle = 'rgba(95,86,52,.55)'; c.beginPath(); c.ellipse(sx - u * 0.12, sy + u * 0.08, u * 0.3, u * 0.17, 0, Math.PI, 0); c.fill(); c.beginPath(); c.ellipse(sx + u * 0.18, sy + u * 0.14, u * 0.24, u * 0.13, 0, Math.PI, 0); c.fill(); }
   else if (t === T.MOUNT) {
     const w = u * (0.42 + h * 0.12), ht = u * (0.62 + h2 * 0.2);
-    ctx.fillStyle = '#6b6e78'; ctx.beginPath(); ctx.moveTo(sx - w, sy + u * 0.18); ctx.lineTo(sx, sy + u * 0.18 - ht); ctx.lineTo(sx + w, sy + u * 0.18); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#9fa3ad'; ctx.beginPath(); ctx.moveTo(sx, sy + u * 0.18 - ht); ctx.lineTo(sx + w, sy + u * 0.18); ctx.lineTo(sx + w * 0.15, sy + u * 0.18); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#f2f4f8'; ctx.beginPath(); ctx.moveTo(sx, sy + u * 0.18 - ht); ctx.lineTo(sx - w * 0.28, sy + u * 0.18 - ht * 0.68); ctx.lineTo(sx + w * 0.28, sy + u * 0.18 - ht * 0.68); ctx.closePath(); ctx.fill();
-  } else if (t === T.SAND && h > 0.62) { ctx.strokeStyle = 'rgba(160,120,50,.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sx, sy + u * 0.1, u * 0.22, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
+    c.fillStyle = '#6b6e78'; c.beginPath(); c.moveTo(sx - w, sy + u * 0.18); c.lineTo(sx, sy + u * 0.18 - ht); c.lineTo(sx + w, sy + u * 0.18); c.closePath(); c.fill();
+    c.fillStyle = '#9fa3ad'; c.beginPath(); c.moveTo(sx, sy + u * 0.18 - ht); c.lineTo(sx + w, sy + u * 0.18); c.lineTo(sx + w * 0.15, sy + u * 0.18); c.closePath(); c.fill();
+    c.fillStyle = '#f2f4f8'; c.beginPath(); c.moveTo(sx, sy + u * 0.18 - ht); c.lineTo(sx - w * 0.28, sy + u * 0.18 - ht * 0.68); c.lineTo(sx + w * 0.28, sy + u * 0.18 - ht * 0.68); c.closePath(); c.fill();
+  } else if (t === T.SAND && h > 0.62) { c.strokeStyle = 'rgba(160,120,50,.5)'; c.lineWidth = 1.2; c.beginPath(); c.arc(sx, sy + u * 0.1, u * 0.22, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
 }
 
 /* ---------- main draw ---------- */
@@ -151,7 +155,7 @@ function draw(now) {
     ctx.setTransform(dpr * cam.s / TILE, 0, 0, dpr * cam.s / TILE, dpr * (view.w / 2 - cam.x * cam.s), dpr * (view.h / 2 - cam.y * cam.s));
   }
   ctx.imageSmoothingEnabled = cam.s < TILE;
-  ctx.drawImage(terr, 0, 0);
+  ctx.drawImage(cam.tilt ? terr : terrD, 0, 0);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   // visible tile range
@@ -178,7 +182,7 @@ function draw(now) {
   }
   // decor (trees, hills, mountains) for visible tiles when zoomed in enough
   const items = [];
-  if (cam.s >= 9) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const t = G.map[y * W + x]; if (t >= T.FOREST || (t === T.SAND && hash2(x, y, 3) > 0.62)) items.push({ d: cam.tilt ? x + y : y + x * 0.001, f: () => drawDecor(x, y, t) }); }
+  if (cam.tilt && cam.s >= 9) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const t = G.map[y * W + x]; if (t >= T.FOREST || (t === T.SAND && hash2(x, y, 3) > 0.62)) items.push({ d: x + y, f: () => { const [sx, sy] = proj(x + 0.5, y + 0.5); drawDecor(ctx, sx, sy, cam.s, x, y, t); } }); }
   for (const s of G.S) {
     if (s.dead || s.x < x0 - 1 || s.x > x1 + 1 || s.y < y0 - 1 || s.y > y1 + 1) continue;
     items.push({ d: (cam.tilt ? s.x + s.y : s.y + s.x * 0.001) + 0.5, f: () => { const [sx, sy] = proj(s.x + 0.5, s.y + 0.6); drawSettle(s, sx, sy); } });
@@ -273,8 +277,9 @@ function setupInput(onTap) {
 function resizeCanvas() {
   if (!cv) return;
   const r = cv.parentElement.getBoundingClientRect();
-  view.dpr = Math.min(2, window.devicePixelRatio || 1);
   view.w = Math.max(100, r.width); view.h = Math.max(100, r.height);
+  view.dpr = Math.min(2, window.devicePixelRatio || 1);
+  const mp = view.w * view.h; if (mp * view.dpr * view.dpr > 2.6e6) view.dpr = Math.max(1, Math.sqrt(2.6e6 / mp));
   cv.width = Math.round(view.w * view.dpr); cv.height = Math.round(view.h * view.dpr);
   cv.style.width = view.w + 'px'; cv.style.height = view.h + 'px';
 }

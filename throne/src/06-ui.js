@@ -352,6 +352,7 @@ function runDay() {
   drainEvents();
   if (G.day % 5 === 0) saveGame();
 }
+let drawAvg = 6, skipN = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(250, now - (ui.last || now)); ui.last = now;
@@ -365,7 +366,10 @@ function frame(now) {
       const a = armyById(ui.followId);
       if (a && a.path.length) { cam.x += (a.rx + 0.5 - cam.x) * 0.1; cam.y += (a.ry + 0.5 - cam.y) * 0.1; clampCam(); }
     }
-    draw(now);
+    if (!ui.sheetOpen) {
+      if (skipN > 0) skipN--;
+      else { const t0 = performance.now(); draw(now); drawAvg = drawAvg * 0.8 + (performance.now() - t0) * 0.2; skipN = drawAvg > 30 ? 2 : drawAvg > 14 ? 1 : 0; }
+    }
   }
 }
 function begin(first) {
@@ -425,4 +429,4 @@ function initUI() {
   requestAnimationFrame(frame);
 }
 initUI();
-window.__throne = { get G() { return G; }, proj, dayStep, Act, EVQ, cam, runDay, checkMission, MISSIONS, ui, select: o => { sel = o; renderSel(); } };
+window.__throne = { get G() { return G; }, proj, get drawAvg() { return drawAvg; }, dayStep, Act, EVQ, cam, runDay, checkMission, MISSIONS, ui, select: o => { sel = o; renderSel(); } };
