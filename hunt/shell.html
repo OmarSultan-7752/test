@@ -65,19 +65,48 @@ button { font: inherit; color: inherit; }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .note { background: rgba(255, 210, 63, .14); border: 2px dashed var(--yellow); border-radius: 14px; padding: 8px 12px; color: var(--ink); font-size: .92rem; text-align: right; }
 #toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); background: #000a; padding: 6px 14px; border-radius: 14px; font-weight: 700; pointer-events: none; }
+
+/* hide mode controls */
+#hideui { position: absolute; inset: 0; pointer-events: none; }
+#susbox { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; background: rgba(42,26,61,.85); border: 3px solid var(--panel2); border-radius: 18px; padding: 6px 14px; font-family: var(--font-display); font-size: 1.05rem; box-shadow: 0 4px 0 rgba(0,0,0,.28); }
+#susbox.watched { border-color: var(--red); animation: pulse .5s infinite alternate; }
+@keyframes pulse { to { transform: translateX(-50%) scale(1.06); } }
+#susbar { width: clamp(120px, 24vw, 230px); height: 16px; background: #1f1230; border-radius: 10px; overflow: hidden; }
+#susbar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--green), var(--yellow)); transition: width .15s linear; }
+#susbar.hot > div { background: linear-gradient(90deg, var(--yellow), var(--red)); }
+#keys { position: absolute; left: 50%; bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 54px); transform: translateX(-50%); background: rgba(0,0,0,.45); border-radius: 12px; padding: 3px 12px; font-size: .85rem; color: var(--muted); white-space: nowrap; }
+#bAct { position: absolute; right: max(14px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); pointer-events: auto; font-size: 1.25rem; padding: 12px 22px; }
+#bAct:disabled { opacity: .5; }
+#bRun { position: absolute; right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 78px); width: 56px; height: 56px; pointer-events: auto; touch-action: none; }
+#joy { position: absolute; left: max(18px, env(safe-area-inset-left, 0px)); bottom: max(18px, env(safe-area-inset-bottom, 0px)); width: 120px; height: 120px; border-radius: 50%; background: rgba(42,26,61,.55); border: 3px solid var(--panel2); pointer-events: auto; touch-action: none; display: none; }
+#knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: var(--yellow); box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+@media (pointer: coarse) { #joy { display: block; } #keys { display: none; } #susbox { bottom: auto; top: 96px; } }
+.row { flex-wrap: wrap; justify-content: center; }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mode { border: 3px solid var(--panel2); border-bottom-width: 6px; background: var(--panel2); border-radius: 20px; padding: 12px 8px; cursor: pointer; display: grid; gap: 4px; justify-items: center; }
+.mode:hover, .mode:focus-visible { border-color: var(--yellow); transform: translateY(-2px); }
+.mode span { font-size: 2.2rem; } .mode b { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; } .mode small { color: var(--muted); font-size: .8rem; line-height: 1.4; }
+@media (max-width: 420px) { .modes { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { #card, #banner { animation: none; } #timebar > div { transition: none; } }
 </style>
 
 <div id="app">
   <canvas id="gl"></canvas>
   <div id="hud" class="pad" hidden>
-    <div class="row"><span class="chip" id="rnd">الجولة 1</span><span class="chip" id="hearts"></span><span class="chip" id="score">0</span></div>
+    <div class="row"><span class="chip" id="rnd">الجولة 1</span><span class="chip" id="hearts"></span><span class="chip" id="left"></span><span class="chip" id="score">0</span></div>
     <div id="timebar"><div></div><span id="tl">0</span></div>
   </div>
   <div id="ctl" hidden>
     <button class="rb" id="bHint" aria-label="تلميح" style="background:var(--yellow);border-color:#ffb800;color:#3a2800">💡</button>
     <button class="rb" id="bL" aria-label="دوّر لليسار">↺</button><button class="rb" id="bR" aria-label="دوّر لليمين">↻</button>
     <button class="rb" id="bIn" aria-label="قرّب">＋</button><button class="rb" id="bOut" aria-label="بعّد">－</button>
+  </div>
+  <div id="hideui" hidden>
+    <div id="susbox"><span>👁 الشك</span><div id="susbar"><div></div></div></div>
+    <div id="keys">WASD تحرّك · Shift جري · E تفاعل</div>
+    <div id="joy"><div id="knob"></div></div>
+    <button class="big yellow" id="bAct" disabled>تفاعل (E)</button>
+    <button class="rb" id="bRun" aria-label="جري">🏃</button>
   </div>
   <div id="tag" hidden></div>
   <div id="card" hidden></div>
