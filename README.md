@@ -11,3 +11,9 @@
 - العب: افتح `throne/index.html` في المتصفح.
 - الوثيقة: [throne/DESIGN.md](throne/DESIGN.md)
 - البناء من المصدر: `python3 throne/build.py`
+
+## الدخيل
+لعبة 3D كرتونية: في مكتب موظفين يشتغلون، وواحد منهم لاعب متنكّر. أنت الصياد.
+
+- العب: افتح `hunt/index.html` في المتصفح.
+- البناء من المصدر: `python3 hunt/build.py` (المصدر في `hunt/src/game.js`، والمكتبة في `hunt/vendor/`).
