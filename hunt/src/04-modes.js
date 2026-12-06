@@ -1,15 +1,15 @@
 /* ================= modes: hunt (you are the hunter) and hide (you are a hidden player) ================= */
 const HUNT_ROUNDS = [
-  { total: 10, hiders: 1, time: 100, tells: { freeze: 1.0 }, tip: 'ركّز على اللي يتصرف مو مثل البقية' },
-  { total: 14, hiders: 1, time: 95, tells: { freeze: 0.45, speed: 1.2 }, tip: 'تفاصيل صغيرة تفضحه' },
-  { total: 18, hiders: 1, time: 90, tells: { noPrint: true, sway: 0.5 }, tip: 'راقب الطابعة' },
-  { total: 21, hiders: 2, time: 105, tells: { hesitate: true, speed: 1.14, wander: true }, tip: 'هالمرة اثنين متنكرين!' },
+  { total: 16, hiders: 1, time: 100, tells: { freeze: 1.0 }, tip: 'ركّز على اللي يتصرف مو مثل البقية' },
+  { total: 18, hiders: 1, time: 95, tells: { freeze: 0.45, speed: 1.2 }, tip: 'تفاصيل صغيرة تفضحه' },
+  { total: 20, hiders: 1, time: 90, tells: { noPrint: true, sway: 0.5 }, tip: 'راقب الطابعة' },
+  { total: 22, hiders: 2, time: 105, tells: { hesitate: true, speed: 1.14, wander: true }, tip: 'هالمرة اثنين متنكرين!' },
   { total: 24, hiders: 3, time: 120, tells: 'random', tip: 'الجولة الأخيرة: ثلاثة، وعلاماتهم خفيفة' },
 ];
 const HIDE_ROUNDS = [
-  { total: 16, friends: 2, hunters: 1, attempts: 3, time: 75, tip: 'امشِ طبيعي، لا تركض قدام الصياد' },
-  { total: 20, friends: 3, hunters: 2, attempts: 3, time: 90, tip: 'صيادين اثنين: انتبه للمخروط الأصفر' },
-  { total: 20, friends: 4, hunters: 2, attempts: 4, time: 100, tip: 'الجولة الأخيرة: اصمد للنهاية' },
+  { total: 20, friends: 2, hunters: 1, attempts: 3, time: 75, tip: 'امشِ طبيعي، لا تركض قدام الصياد' },
+  { total: 22, friends: 3, hunters: 2, attempts: 3, time: 90, tip: 'صيادين اثنين: انتبه للمخروط الأصفر' },
+  { total: 24, friends: 4, hunters: 2, attempts: 4, time: 100, tip: 'الجولة الأخيرة: اصمد للنهاية' },
 ];
 const rounds = () => G_.mode === 'hunt' ? HUNT_ROUNDS : HIDE_ROUNDS;
 
@@ -59,11 +59,13 @@ function spawnHide(R) {
 const DIR = { t: 5 };
 function director(dt) {
   DIR.t -= dt; if (DIR.t > 0) return; DIR.t = rnd(8, 15);
+  const npcs = chars.filter(c => c.role === 'npc' && !c.out);
+  if (npcs.filter(c => !c.sitting || c.cur !== c.home).length > npcs.length * 0.3) return;     // never empty the desks: at most ~30% away at once
   const avail = chars.filter(c => c.role === 'npc' && !c.out && c.sitting && c.cur === c.home && c.steps[0] && c.steps[0].k === 'work' && c.steps[0].t > 3 && c.frozen <= 0);
   if (avail.length < 3) return;
   const r = rng(), take = n => shuffle(avail).slice(0, n);
   if (r < 0.4) {
-    const free = shuffle(MEET.filter(i => !seatOcc[i])), people = take(Math.min(free.length, ri(3, 5))), T = rnd(12, 18);
+    const free = shuffle(MEET.filter(i => !seatOcc[i])), people = take(Math.min(free.length, ri(3, 4))), T = rnd(10, 15);
     people.forEach((c, k) => { c.steps = [{ k: 'stand' }, { k: 'seat', seat: free[k] }, { k: 'work', mode: 'talk', t: T }, { k: 'stand' }, { k: 'seat' }, { k: 'work', t: rnd(3, 6) }]; });
   } else if (r < 0.75) {
     const [a, b] = take(2), n = nodeAt[key(pick([-7, -3.5, 3.5, 7]), 0)], T = rnd(5, 8);
@@ -86,10 +88,10 @@ function startGame(mode) { G_.mode = mode; G_.total = 0; startRound(0); }
 function startRound(i) {
   G_.round = i; const R = rounds()[i];
   G_.state = 'play'; G_.timeMax = G_.time = R.time; G_.hintUsed = false; G_.sel = null; G_.reveal = 0; G_.focus = null; G_.lost = false; G_.why = '';
-  P.keys = {}; P.joy.x = P.joy.y = 0; P.busy = 0; P.tween = null; P.carryT = 0; DIR.t = 5;
+  P.keys = {}; P.joy.x = P.joy.y = 0; P.busy = 0; P.tween = null; P.carryT = 0; DIR.t = 15;
   if (G_.mode === 'hunt') {
     spawnHunt(R.total, R.hiders, R.tells); G_.hearts = 3; G_.left = R.hiders; G_.ready = 1.4;
-    camS.goalX = camS.tx = 0; camS.goalZ = camS.tz = 0.4; camS.zoom = 0.85; camS.yaw = 0.2;
+    camS.goalX = camS.tx = 0; camS.goalZ = camS.tz = 0.4; camS.zoom = 1.0; camS.yaw = 0;
     banner(`الجولة ${i + 1} من ${rounds().length}<small>${R.total} موظف… ${R.hiders > 1 ? R.hiders + ' منهم متنكرين' : 'واحد منهم متنكّر'}. ${R.tip}</small>`, 2600);
   } else {
     spawnHide(R); G_.attempts = R.attempts; G_.friendsTotal = G_.friendsAlive = R.friends; G_.ready = 3.2; G_.thr = 0.32;

@@ -76,7 +76,7 @@ function frame(now) {
     const ax = (P.keys.d || P.keys.ArrowRight ? 1 : 0) - (P.keys.a || P.keys.ArrowLeft ? 1 : 0), az = (P.keys.s || P.keys.ArrowDown ? 1 : 0) - (P.keys.w || P.keys.ArrowUp ? 1 : 0);
     if (ax || az) { const sp = 14 * dt * camS.zoom; camS.goalX = clamp(camS.goalX + ax * sp, -22, 22); camS.goalZ = clamp(camS.goalZ + az * sp, -7, 7); }
   }
-  if (G_.state === 'menu') { camS.yaw = 0.2 + Math.sin(clock * 0.12) * 0.22; camS.zoom = 0.95; camS.goalX = Math.sin(clock * 0.07) * 8; camS.goalZ = 0.4; }
+  if (G_.state === 'menu') { camS.yaw = Math.sin(clock * 0.12) * 0.18; camS.zoom = 0.95; camS.goalX = Math.sin(clock * 0.07) * 8; camS.goalZ = 0.4; }
   const k = G_.mode === 'hide' && G_.state !== 'menu' ? 6 : 4;
   camS.tx += (camS.goalX - camS.tx) * Math.min(1, dt * k); camS.tz += (camS.goalZ - camS.tz) * Math.min(1, dt * k);
   animateWorld(clock, dt); updateCam(); renderer.render(scene, camera);
@@ -89,7 +89,7 @@ function init() {
   }
   renderer.setClearColor(0x2a1a3d); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x2a1a3d, 70, 150);
-  camera = new THREE.PerspectiveCamera(42, 1, 0.5, 250);
+  camera = new THREE.PerspectiveCamera(30, 1, 0.5, 300);
   scene.add(new THREE.HemisphereLight(0xfff0d8, 0x7a5a8a, 0.78));
   const sun = new THREE.DirectionalLight(0xfff2dd, 1.0); sun.position.set(-10, 24, 14); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -36; sc.right = 36; sc.top = 24; sc.bottom = -24; sc.near = 4; sc.far = 70; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
@@ -107,7 +107,7 @@ function init() {
 init();
 window.__hunt = {
   get chars() { return chars; }, get G() { return G_; }, get camS() { return camS; }, get player() { return player; }, P, HUNT_ROUNDS, HIDE_ROUNDS, TELLS, SEATS, NODES, POI, COLL, MEET, LOUNGE, DESKS,
-  step, startGame, startRound, accuse, select, hunterAccuse, playerAction, seatOcc, dijkstra, nearestNode, resolveMove, setRng(s) { rng = mulberry(s); },
+  get scene() { return scene; }, get camera() { return camera; }, step, startGame, startRound, accuse, select, hunterAccuse, playerAction, seatOcc, dijkstra, nearestNode, resolveMove, setRng(s) { rng = mulberry(s); },
   screenPos(i) { const c = typeof i === 'number' ? chars[i] : i, v = new THREE.Vector3(c.x, 1.3, c.z).project(camera), r = canvas.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; },
   get impIndex() { return chars.findIndex(c => c.isImp); }, get info() { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; },
 };

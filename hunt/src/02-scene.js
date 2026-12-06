@@ -1,7 +1,7 @@
 /* ================= scene: renderer objects, materials, the office ================= */
 const canvas = $('#gl');
 let renderer = null, scene, camera, ring, hintRings = [], hitMeshes = [];
-const camS = { yaw: 0.2, pitch: 0.6, zoom: 0.85, tx: 0, tz: 0.4, goalX: 0, goalZ: 0.4 };
+const camS = { yaw: 0, pitch: 0.72, zoom: 1.0, tx: 0, tz: 0.4, goalX: 0, goalZ: 0.4 };
 const MAT = {};
 const mat = (c, o = {}) => { const k = c + JSON.stringify(o); return MAT[k] || (MAT[k] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, metalness: 0, ...o })); };
 const GEO = {};
@@ -67,8 +67,8 @@ function buildOffice() {
   const wood = canvasTex(256, 256, (g) => { g.fillStyle = '#c99a62'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#c2915a' : '#d0a06c'; g.fillRect(0, i * 32, 256, 32); g.fillStyle = 'rgba(80,45,20,.35)'; g.fillRect(0, i * 32, 256, 2); g.fillRect(((i * 97) % 256), i * 32, 2, 32); } }, 3.25, 5.5);
   const tile = canvasTex(128, 128, (g) => { g.fillStyle = '#e9f1ea'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#cfe3d6'; g.fillRect(0, 0, 64, 64); g.fillRect(64, 64, 64, 64); }, 6, 10);
   floorPlane(28, 22, 0, carpet); floorPlane(13, 22, 20.5, wood); floorPlane(13, 22, -20.5, tile);
-  B(0x5b3f78, 0, -0.62, 0, FLOOR.w + 1.2, 1.1, FLOOR.d + 1.2);               // thick base: the office is a little diorama
-  B(0x46305f, 0, -1.3, 0, FLOOR.w + 2.4, 0.5, FLOOR.d + 2.4);
+  B(0x5b3f78, 0, -0.3, 0, FLOOR.w + 1.2, 0.46, FLOOR.d + 1.2);               // base: the office is a little diorama
+  B(0x46305f, 0, -0.75, 0, FLOOR.w + 2.4, 0.5, FLOOR.d + 2.4);
   // lighter aisles in the hall
   for (const [w, d, x, z] of [[27, 2.6, 0, 0], [2.4, 21, 0, 0], [24, 1.5, 0, LANE_Z.N], [24, 1.5, 0, LANE_Z.S]]) B(0x9fbdd1, x, 0.02, z, w, 0.03, d, { roughness: 0.95 });
   // walls: back wall in three colours, end walls, the two partitions with a doorway each
@@ -86,7 +86,7 @@ function buildOffice() {
   const lightCols = [0xffe08a, 0xff9ec4, 0x9ee7ff], lm = lightCols.map(c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.9 }));
   for (let i = 0; i < 22; i++) { const x = -13.4 + i * 1.28, y = 3.2 - Math.sin(i * 0.5) * 0.12, m = M(G.sphere, lm[i % 3], x, y, -FLOOR.d / 2 + 0.38, 0.12, 0.12, 0.12); live.add(m); }
   LIVE.lights = lm;
-  st.add(M(G.cyl, mat(0xffffff), 0, 3.0, -FLOOR.d / 2 + 0.3, 0.7, 0.08, 0.7)).rotation.x = Math.PI / 2;
+  const clockFace = M(G.cyl, mat(0xffffff), 0, 3.0, -FLOOR.d / 2 + 0.3, 0.7, 0.08, 0.7); clockFace.rotation.x = Math.PI / 2; st.add(clockFace);
   const hands = [];
   for (const [len, w, h] of [[0.45, 0.05, 0.05], [0.28, 0.07, 0.04]]) { const piv = new THREE.Group(); piv.position.set(0, 3.0, -FLOOR.d / 2 + 0.36); piv.add(M(G.box, mat(0x222233), 0, len / 2, 0, w, len, h)); live.add(piv); hands.push(piv); }
   LIVE.hands = hands;
@@ -96,9 +96,11 @@ function buildOffice() {
     const wd = mat(0xc88a52), leg = mat(0x7a4b2a);
     st.add(M(G.box, wd, s.x, 0.78, s.desk, 2.5, 0.12, 1.25));
     st.add(M(G.box, leg, s.x - 1.1, 0.38, s.desk, 0.1, 0.76, 1.1)); st.add(M(G.box, leg, s.x + 1.1, 0.38, s.desk, 0.1, 0.76, 1.1));
-    const mon = M(G.box, mat(0x2b2f3a), s.x, 1.25, s.desk - s.dir * 0.2, 0.95, 0.6, 0.07); mon.rotation.y = s.dir > 0 ? 0 : Math.PI; st.add(mon);
-    st.add(M(G.box, mat(0x9fe8ff, { emissive: 0x3aa0d0, emissiveIntensity: 0.6 }), s.x, 1.25, s.desk - s.dir * 0.2 + s.dir * 0.045, 0.85, 0.5, 0.02));
-    Cy(0x2b2f3a, s.x, 0.9, s.desk - s.dir * 0.2, 0.12, 0.2);
+    // a low laptop instead of a tall monitor, so the person sitting behind it stays visible from the camera
+    const lz = s.desk - s.dir * 0.15;
+    B(0x2b2f3a, s.x, 0.83, lz, 0.9, 0.04, 0.55);
+    const lid = M(G.box, mat(0x2b2f3a), s.x, 1.0, lz - s.dir * 0.25, 0.9, 0.34, 0.04); lid.rotation.x = -s.dir * 0.25; st.add(lid);
+    const scr = M(G.box, mat(0x9fe8ff, { emissive: 0x3aa0d0, emissiveIntensity: 0.6 }), s.x, 1.0, lz - s.dir * 0.25 + s.dir * 0.03, 0.8, 0.27, 0.02); scr.rotation.x = -s.dir * 0.25; st.add(scr);
     B(0xe9e9f0, s.x, 0.86, s.desk + s.dir * 0.3, 0.6, 0.04, 0.22);
     if (rng() < 0.5) { Cy(pick([0xff8a5c, 0x55d98d, 0xffd23f]), s.x + 0.9, 0.9, s.desk + s.dir * 0.2, 0.09, 0.16); }
     if (rng() < 0.3) { Cy(0xb4623b, s.x - 0.9, 0.9, s.desk - s.dir * 0.3, 0.1, 0.18); Sp(0x4cc15a, s.x - 0.9, 1.08, s.desk - s.dir * 0.3, 0.14, 0.14, 0.14); }
@@ -106,7 +108,7 @@ function buildOffice() {
   });
   function chair(g, s, col, backSide) {
     g.add(M(G.cyl, mat(0x2d3350), s.x, 0.18, s.z, 0.3, 0.36, 0.3)); g.add(M(G.cyl, mat(col), s.x, 0.55, s.z, 0.5, 0.12, 0.5));
-    g.add(M(G.box, mat(0x2d3350), s.x, 0.86, s.z + backSide * 0.3, 0.56, 0.42, 0.1));
+    g.add(M(G.box, mat(0x2d3350), s.x, 0.8, s.z + backSide * 0.3, 0.5, 0.28, 0.08));
   }
   // plants (pots baked, leaves sway)
   const plant = (x, z, h = 1) => { Cy(0xb4623b, x, 0.3, z, 0.38, 0.6); for (const [dx, y, dz, r] of [[0, 0.95 * h, 0, 0.55], [0.15, 1.3 * h, -0.1, 0.38]]) { const l = M(G.sphere, mat(r > 0.5 ? 0x3fae4a : 0x57c860), x + dx, y, z + dz, r, r * 1.1 * (h > 1 ? 1.1 : 1), r); l.userData.base = [x + dx, y, z + dz]; live.add(l); LIVE.leaves.push(l); } };

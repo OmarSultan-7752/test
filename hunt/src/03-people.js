@@ -91,7 +91,7 @@ function animate(c, dt, moving, typing, talk) {
     c.g.position.y = Math.sin(c.t * 2.2) * 0.012;
   }
   p.torso.scale.y = 1 + Math.sin(c.t * 2.4 + c.i) * 0.018;
-  p.mouth.scale.y = talk ? 0.07 * (0.6 + Math.abs(Math.sin(c.t * 10)) * 1.3) / 0.07 : 1;
+  p.mouth.scale.y = talk ? 0.07 * (0.6 + Math.abs(Math.sin(c.t * 10)) * 1.3) : 0.07;
   c.blinkT -= dt; const bl = c.blinkT < 0.12 && c.blinkT > 0 ? 0.12 : 1; if (c.blinkT < -0.1) c.blinkT = rnd(1.8, 5);
   p.eyes[0].scale.y = p.eyes[1].scale.y = 0.13 * bl; p.pupils[0].visible = p.pupils[1].visible = bl === 1;
 }
